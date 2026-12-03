@@ -8,6 +8,7 @@
 ///        <prefix>_steps.csv, <prefix>_tracks.csv and <prefix>_events.csv.
 //
 // 20261203  I. Hernandez -- New
+// 20261204  I. Hernandez -- Fate boundPair; CPU time per event.
 
 #ifndef SapphireActions_hh
 #define SapphireActions_hh 1
@@ -41,6 +42,7 @@ struct SapphireTrackRec {
   G4double eLuke = 0., eLO = 0., ePhOther = 0.;
   G4String lastProc = "none";
   G4bool timeLimited = false;
+  G4double tLocal = 0.;		// Track local time at the end
 };
 
 class SapphireRecorder {
@@ -68,7 +70,9 @@ private:
   std::map<G4int, SapphireTrackRec> live;	// trackID -> record (this event)
 
   // Event totals (charge units of e, weighted)
-  G4int nE = 0, nH = 0, nEpol = 0, nHpol = 0, nTrapE = 0, nTrapH = 0, nRecomb = 0;
+  G4int nE = 0, nH = 0, nEpol = 0, nHpol = 0, nTrapE = 0, nTrapH = 0, nRecomb = 0,
+    nBound = 0;
+  double cpu0 = 0.;			// std::clock() at the start of the event
   G4double qTop = 0., qBot = 0., qWall = 0., evPromptPh = 0.;
 
   // Run totals for the printed summary: particle -> fate -> count

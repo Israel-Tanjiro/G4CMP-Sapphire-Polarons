@@ -12,9 +12,11 @@
 /// creator process (Luke, LO, other).  Unless /sapphire/trackPhonons is
 /// true, phonons are killed when created (their energy is already counted).
 ///
-/// Fates (last step): toPolaron, selfTrapped, trapped, recombined, top,
-/// bottom, wall (absorbed at that surface), timeLimit (/sapphire/maxTime),
-/// or "stopped:<process>".
+/// Fates (last step): toPolaron, selfTrapped, trapped, recombined, boundPair
+/// (e-polaron reached /g4cmp/polaronMaxTime: G4CMPPolaronRecombination stops
+/// it and registers it as a trapped -e; usually bound to a trapped hole, but
+/// any polaron that old ends this way), top, bottom, wall (absorbed at that
+/// surface), timeLimit (/sapphire/maxTime), or "stopped:<process>".
 ///
 /// Every file starts with '#' provenance lines (commit from $G4CMP_COMMIT,
 /// Geant4 version, seed, configuration) and one column line with units.
@@ -23,10 +25,12 @@
 /// /sapphire/output/tag and the field columns.
 //
 // 20261203  I. Hernandez -- New
+// 20261204  I. Hernandez -- Fate boundPair; CPU time per event (events CSV).
 
 #include "SapphireActions.hh"
 #include "SapphireConfig.hh"
 #include "SapphireGun.hh"
+#include "G4CMPConfigManager.hh"
 #include "G4CMPUtils.hh"
 #include "G4Event.hh"
 #include "G4EventManager.hh"
@@ -38,6 +42,7 @@
 #include "G4Version.hh"
 #include "Randomize.hh"
 #include <cstdlib>
+#include <ctime>
 
 void SapphireActionInitialization::Build() const {
   SetUserAction(new SapphireGun);
@@ -123,7 +128,7 @@ void SapphireRecorder::Open() {
   header(events, "events: one row per event (charges in units of e, weighted)",
 	 "tag,event,gunMode,Ehit_eV,n_e,n_h,Eprompt_phonon_eV,Q_top_e,"
 	 "Q_bottom_e,Q_wall_e,n_e_polaron,n_h_polaron,n_trapped_e,"
-	 "n_trapped_h,n_recombined,Ex_Vcm,Ey_Vcm,Ez_Vcm");
+	 "n_trapped_h,n_recombined,Ex_Vcm,Ey_Vcm,Ez_Vcm,n_boundPair,cpu_s");
   G4cout << "SapphireRecorder: writing " << openPrefix << "_{"
 	 << (c->writeSteps ? "steps," : "") << "tracks,events}.csv" << G4endl;
 }
@@ -144,7 +149,8 @@ void SapphireRecorder::EndRun() {
 void SapphireRecorder::BeginEvent(G4int evt) {
   evtID = evt;
   live.clear();
-  nE = nH = nEpol = nHpol = nTrapE = nTrapH = nRecomb = 0;
+  nE = nH = nEpol = nHpol = nTrapE = nTrapH = nRecomb = nBound = 0;
+  cpu0 = std::clock();
   qTop = qBot = qWall = evPromptPh = 0.;
 }
 
@@ -156,7 +162,8 @@ void SapphireRecorder::EndEvent() {
 	 << nH << "," << evPromptPh/eV << "," << qTop << "," << qBot << ","
 	 << qWall << "," << nEpol << "," << nHpol << "," << nTrapE << ","
 	 << nTrapH << "," << nRecomb << "," << E.x() << "," << E.y() << ","
-	 << E.z() << "\n";
+	 << E.z() << "," << nBound << ","
+	 << (std::clock() - cpu0)/CLOCKS_PER_SEC << "\n";
 }
 
 void SapphireRecorder::TrackStart(const G4Track* trk) {
@@ -203,6 +210,7 @@ void SapphireRecorder::Step(const G4Step* step) {
   r.t1 = post->GetGlobalTime();
   r.E1 = post->GetKineticEnergy();
   r.lastProc = pn;
+  r.tLocal = trk->GetLocalTime();
 
   // Phonons emitted in this step, by creator process (energy x relative weight)
   const std::vector<const G4Track*>* secs = step->GetSecondaryInCurrentStep();
@@ -242,6 +250,9 @@ G4String SapphireRecorder::Fate(const SapphireTrackRec& r) const {
   if (r.timeLimited) return "timeLimit";
   if (p == "G4CMPBareToPolaron") return "toPolaron";
   if (p == "G4CMPHolePolaronRest") return "selfTrapped";
+  if (p == "G4CMPPolaronRecombination" &&
+      r.tLocal >= G4CMPConfigManager::GetPolaronMaxTime()*(1.-1e-9))
+    return "boundPair";
   if (p.find("Recomb") != std::string::npos) return "recombined";
   if (p.find("Trap") != std::string::npos) return "trapped";
   const SapphireConfig* c = SapphireConfig::Instance();
@@ -269,6 +280,7 @@ void SapphireRecorder::TrackEnd(const G4Track* trk) {
     if (r.charge < 0) nTrapE++; else nTrapH++;
   }
   if (fate == "recombined") nRecomb++;
+  if (fate == "boundPair") nBound++;
   runFates[r.particle][fate]++;
 
   const G4ThreeVector& E = c->fieldVcm;
