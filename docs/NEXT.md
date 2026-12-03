@@ -1,47 +1,36 @@
-NEXT - thesis verification figures (polaron transport, sapphire)
+NEXT - overnight R_cut convergence test (approved by Israel 2026-12-03 16:52)
 
-Branch: night/YYYY-MM-DD off polaron-v10-07. Never push, never delete, never touch other branches. Only the tasks below. No new physics: these tasks only produce data and figures from the code as it is. If a result disagrees with its reference beyond the stated tolerance: do NOT fix physics, record it in LOG.md and stop that task. End with a LOG.md entry (what ran, where the files are, agreement numbers).
+(The previous NEXT.md, the verification-figure task list of the 2026-12-03 night run, is in git history: commit 33099279.)
 
-Terminology for the thesis: these are VERIFICATION figures (the code reproduces the model: rates, kinematics, conservation laws). VALIDATION against measured charge jumps comes later.
+Branch: night/2026-12-04 from polaron-v10-07 (97c4f0c4). No pushes, no deletions. Edits only in examples/sapphire/, docs/verification/ and docs/LOG.md. Physics code (library/) is NOT changed.
 
-Output conventions (all tasks)
-Data: docs/verification/data/<ID>.csv (one header line with units), written by the Geant4 run or the test.
-Figures: docs/verification/figures/<ID>.png (and .pdf), made by docs/verification/make_<ID>.py from the CSV only.
-Style: axis labels and ticks >= 16 pt, legend >= 13 pt, units on every axis, simulation as points with error bars, reference as a line, a residual/ratio panel under every comparison.
-Each script prints the agreement numbers quoted in LOG.md (e.g. chi2/ndf, max |z|, relative error).
-Record seeds, Geant4 version (10.7.4 and 11.3.2), commit hash in the CSV header.
-Hole mass tensor
-H1 - velocity vs momentum direction
-Bare holes, self-trapping OFF (test configuration only), isotropic momenta at fixed |p|, no field, one step each.
-CSV: theta_p, theta_v (from c = lattice z), |v|. Reference: tan(theta_v) = (m_par/m_perp) tan(theta_p), m_par = 0.36, m_perp = 6.3.
-Pass: residuals consistent with zero (rounding level). Shows the light mass along c (tensor order 6.3 6.3 0.36).
-H2 - anisotropic drift in a field
-Bare holes, self-trapping OFF, field 1-10 V/cm along c, perp to c, and at 45 deg; record drift velocity vector vs time.
-CSV: field direction, field, v_drift components. Reference: direction and |v| ratio from the mass tensor (ballistic acceleration a = M^-1 qE between scatterings; state the scattering model used).
-Figure: angle between v_drift and E vs field angle; v_par / v_perp vs m_perp / m_par.
-Polaron formation
-P1 - LO cascade
-2000 bare electrons at 9 eV, 20 mK, LO only (as testLOPhononEmission) + the independent Python MC (docs/validation/lo_cascade_compare.py, 20000 e-).
-CSV: per electron the (t, E) of every emission; time to conversion.
-Figures: E(t) for 10 example electrons (staircase to 48 meV); histogram of time to conversion, Geant4 vs Python (median 0.57 ps).
-P2 - LO phonons per mode
-Same run. Bar chart Geant4 vs Python with errors: emissions per electron for 48/59.7/63.3/78.1/109/112 meV.
-P3 - conversion
-Energy at conversion (mean ~23 meV), Geant4 vs Python; check E' = (m/m*) E at conversion (m = 0.25, m* = 0.30).
-Hole conversion at creation: number of phonons (~281) and energy carried (9.77 eV) per hole.
-P4 - energy conservation
-Per-event residual (deposits + NIEL + phonons + polaron/trapped energies - E0) / E0 histograms for P1 and for hole conversion.
-Scattering rates
-S1 - LO emission rate
-Evaluate G4CMPLOPhononRate on an energy grid 48 meV - 10 eV (per mode and total, direction-averaged and unit-weight) vs the analytic multimode formula in Python (Heinz alpha_s, m = 0.25). Ratio panel.
-Monte Carlo points: 1/<time between emissions> at 6 energies (fixed-energy electrons, first emission only).
-S2 - polaron acoustic (Luke, LA only) emission
-E-polarons at 6 energies between 150 ueV and 10 meV: mean distance to first emission vs lambda = v/Gamma (l0_ep = 4.08 um).
-Show the threshold 1/2 m* vL^2 = 107 ueV: below it no emission (polaron ballistic).
-S3 - Coulomb dynamics and recombination
-Fly-by: 80 ueV e-polaron past a trapped +e and -e (basal plane): trajectory, r_min vs Kepler, KE + U vs time.
-Capture with Luke on: one trajectory spiralling in (x-y plot), and per-event release vs Egap - E_ST + KE0 + U0 (20 events).
-Bound orbit at 10 um with the time limit: radius vs time (constant), recorded as bound pair.
-Not in this round
+Question
+Does the result depend on R_cut (/g4cmp/coulombCutoff), the registry distance beyond which trapped-charge Coulomb forces on electron polarons are dropped? Scales: capture e^2/(4 pi eps0 eps E_kin) ~ 1.3 um; Onsager radius ~ 80 um at 20 mK. Expectation: converged only for R_cut >~ a few x Onsager radius.
 
-R_cut convergence test (1, 3, 10 r_c, ~5 um) and Shockley-Ramo readout: separate tasks after the figures.
+Prep (examples/sapphire only)
+- Fate boundPair: a polaron that ends at the polaron time limit (/g4cmp/polaronMaxTime) in G4CMPPolaronRecombination (today it is labelled "recombined").
+- CPU seconds per event in <prefix>_events.csv.
+- Source C position: 5 um below the top electrode (no qubit pad in the example).
+- docs/verification/rcut_run.sh, rcut_aggregate.py, make_Rcut.py.
+
+Runs
+- R_cut = 5, 10, 30, 100, 300 um and 20 mm (= all pairs in the 10 x 10 x 0.5 mm slab).
+- Sources, Gaussian cloud sigma 1 um, field 0 V/cm, seeds 1..N:
+  A) 1 keV at the centre; B) 3 keV at the centre; C) 1 keV 5 um below the top electrode.
+- /g4cmp/polaronMaxTime 1 us (bound pair at 1 us), /sapphire/maxTime 1.1 us; capture radius 1.8 nm from the lattice file.
+  (1 ms bound limit and 10/100 keV sources were in the first draft; timing probes, 2026-12-03: 10 keV > 15 min/event at 1 ms, ~38 min at 1 us; 1 keV ~80 s at 1 us. See LOG.)
+- Time one event of each source at R_cut = all pairs first; choose N so the whole set fits in 2 cores x 7 h, two jobs in parallel; log N and timings. N >= 20 per point; drop source B if it does not fit.
+
+Outputs
+- docs/verification/data/Rcut_<A|B|C>.csv, one row per (event, R_cut): n_pairs, recombined fraction, fractions at top / bottom / walls, bound fraction at 1 us, time-limit fraction, mean |r_final - r_0| for electrons and holes, CPU s/event.
+- Per-charge final positions kept (example tracks CSVs) for Shockley-Ramo later.
+
+Figure
+make_Rcut.py -> figures/Rcut.png (+pdf): each observable vs R_cut (log x), one curve per source, binomial errors, CPU time on a second axis, fonts >= 16 pt.
+
+Pass / stop
+- Converged: the last two R_cut points agree within 2 sigma for every observable and source. Then propose (only) in DECISIONS.md the smallest R_cut within 2 sigma of all pairs.
+- Stop early and log if one event takes > 10 min, or if bound + time-limit fraction > 20 % (then bound orbits, not R_cut, are the next issue).
+
+Morning report (docs/LOG.md)
+Commands, git hash, N, timings, the figure, the table, a one-line verdict.
