@@ -1,0 +1,8 @@
+# sapphire events: one row per event (charges in units of e, weighted)
+# commit 802a2f22
+# geant4 10.7.4
+# seed 101
+# config thickness_mm 0.5 width_mm 10 cAxis normal T_K 0.02 wallAbsorb 1 trackPhonons 0 maxTime_ns 11000
+# g4cmp polaronImpurityMFP_um 1000 polaronTrappingMFP_um -1 polaronMaxTime_ns 10000 coulombCutoff_um 20000 boundCascade 1
+tag,event,gunMode,Ehit_eV,n_e,n_h,Eprompt_phonon_eV,Q_top_e,Q_bottom_e,Q_wall_e,n_e_polaron,n_h_polaron,n_trapped_e,n_trapped_h,n_recombined_direct,Ex_Vcm,Ey_Vcm,Ez_Vcm,n_cloud_bound,cpu_s,n_bound_cascade,n_imp_scatter,n_time_limit_other
+A_lam1000um,0,hit,1000,39,39,0,-14,-8,0,39,39,0,39,1,0,0,0,0,1.648442,16,38,0

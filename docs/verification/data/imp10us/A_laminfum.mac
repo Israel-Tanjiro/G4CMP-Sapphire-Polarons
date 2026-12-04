@@ -1,0 +1,17 @@
+/control/verbose 0
+/run/verbose 0
+/random/setSeeds 101 1
+/sapphire/output/prefix /Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/imp10us/A_laminfum
+/sapphire/output/steps false
+/sapphire/output/tag A_laminfum
+/sapphire/maxTime 11.0 us
+/run/initialize
+/g4cmp/coulombCutoff 20000 um
+/g4cmp/polaronMaxTime 10 us
+# /sapphire/polaronImpurityMFP not set (off)
+/sapphire/gunMode hit
+/sapphire/hitEnergy 1 keV
+/sapphire/hitSigma 1 um
+/gun/position 0 0 0 um
+/sapphire/fieldVcm 0 0 0
+/run/beamOn 40

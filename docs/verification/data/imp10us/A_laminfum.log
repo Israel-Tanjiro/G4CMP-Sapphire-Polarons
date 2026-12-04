@@ -1,0 +1,26 @@
+
+**************************************************************
+ Geant4 version Name: geant4-10-07-patch-04    (9-September-2022)
+                       Copyright : Geant4 Collaboration
+                      References : NIM A 506 (2003), 250-303
+                                 : IEEE-TNS 53 (2006), 270-278
+                                 : NIM A 835 (2016), 186-225
+                             WWW : http://geant4.org/
+**************************************************************
+
+
+-------- WWWW ------- G4Exception-START -------- WWWW -------
+*** G4Exception : Lattice012
+      issued by : G4LatticeLogical
+Lattice Al2O3 has no valley definitions.
+ Assuming direct gap semiconductor with Gamma valley.
+*** This is just a warning message. ***
+-------- WWWW -------- G4Exception-END --------- WWWW -------
+
+SapphireDetector: 10 x 10 x 0.5 mm, T = 0.02 K, c axis along (0,0,1) (normal)
+SapphireRecorder: writing /Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/imp10us/A_laminfum_{tracks,events,kills}.csv
+SapphireRecorder: run summary (tag A_laminfum)
+  G4CMPDriftElectron: toPolaron 1495
+  G4CMPDriftElectronPolaron: bottom 413 bound_cascade 584 cloud_bound 30 recombined_direct 7 top 423 wall 38
+  G4CMPDriftHole: toPolaron 1495
+  G4CMPDriftHolePolaron: selfTrapped 1495
