@@ -1,0 +1,8 @@
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-phonon/CMakeFiles/phononLib.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-phonon/CMakeFiles/g4cmpPhonon.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-phonon/CMakeFiles/edit_cache.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-phonon/CMakeFiles/rebuild_cache.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-phonon/CMakeFiles/list_install_components.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-phonon/CMakeFiles/install.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-phonon/CMakeFiles/install/local.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-phonon/CMakeFiles/install/strip.dir

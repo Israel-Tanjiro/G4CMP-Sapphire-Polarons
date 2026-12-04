@@ -1,0 +1,3 @@
+/random/setSeeds 4711 1
+/run/initialize
+/run/beamOn 5

@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/ref/build-phonon/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

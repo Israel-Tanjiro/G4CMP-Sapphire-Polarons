@@ -1,0 +1,9 @@
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-charge/CMakeFiles/chargeLib.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-charge/CMakeFiles/g4cmpCharge.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-charge/CMakeFiles/g4cmpIonize.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-charge/CMakeFiles/edit_cache.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-charge/CMakeFiles/rebuild_cache.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-charge/CMakeFiles/list_install_components.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-charge/CMakeFiles/install.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-charge/CMakeFiles/install/local.dir
+/Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/gesi/new/build-charge/CMakeFiles/install/strip.dir

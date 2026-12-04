@@ -1,0 +1,11 @@
+[ 11%] Building CXX object CMakeFiles/phononLib.dir/src/PhononActionInitialization.cc.o
+[ 22%] Building CXX object CMakeFiles/phononLib.dir/src/PhononConfigMessenger.cc.o
+[ 33%] Building CXX object CMakeFiles/phononLib.dir/src/PhononSensitivity.cc.o
+[ 44%] Building CXX object CMakeFiles/phononLib.dir/src/PhononConfigManager.cc.o
+[ 55%] Building CXX object CMakeFiles/phononLib.dir/src/PhononPrimaryGeneratorAction.cc.o
+[ 66%] Building CXX object CMakeFiles/phononLib.dir/src/PhononDetectorConstruction.cc.o
+[ 77%] Linking CXX shared library libg4cmpPhonon.dylib
+[ 77%] Built target phononLib
+[ 88%] Building CXX object CMakeFiles/g4cmpPhonon.dir/g4cmpPhonon.cc.o
+[100%] Linking CXX executable g4cmpPhonon
+[100%] Built target g4cmpPhonon

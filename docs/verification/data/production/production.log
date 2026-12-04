@@ -1,0 +1,52 @@
+
+**************************************************************
+ Geant4 version Name: geant4-10-07-patch-04    (9-September-2022)
+                       Copyright : Geant4 Collaboration
+                      References : NIM A 506 (2003), 250-303
+                                 : IEEE-TNS 53 (2006), 270-278
+                                 : NIM A 835 (2016), 186-225
+                             WWW : http://geant4.org/
+**************************************************************
+
+/run/verbose 0
+/random/setSeeds 20261204 1
+/sapphire/output/prefix production
+/sapphire/output/steps false
+/sapphire/maxTime 11 us
+/run/initialize
+
+-------- WWWW ------- G4Exception-START -------- WWWW -------
+*** G4Exception : Lattice012
+      issued by : G4LatticeLogical
+Lattice Al2O3 has no valley definitions.
+ Assuming direct gap semiconductor with Gamma valley.
+*** This is just a warning message. ***
+-------- WWWW -------- G4Exception-END --------- WWWW -------
+
+SapphireDetector: 10 x 10 x 0.5 mm, T = 0.02 K, c axis along (0,0,1) (normal)
+/g4cmp/coulombCutoff 20000 um
+/g4cmp/polaronMaxTime 10 us
+/sapphire/polaronImpurityMFP 100 um
+/sapphire/gunMode hit
+/sapphire/hitEnergy 1 keV
+/sapphire/hitSigma 1 um
+/gun/position 0 0 0 um
+/sapphire/fieldVcm 0 0 0
+/sapphire/output/tag lam100um_10us
+/run/beamOn 40
+SapphireRecorder: writing production_{tracks,events,kills}.csv
+SapphireRecorder: run summary (tag lam100um_10us)
+  G4CMPDriftElectron: toPolaron 1477
+  G4CMPDriftElectronPolaron: bottom 455 bound_cascade 603 cloud_bound 8 recombined_direct 9 top 402
+  G4CMPDriftHole: toPolaron 1477
+  G4CMPDriftHolePolaron: selfTrapped 1477
+/sapphire/maxTime 110 us
+/g4cmp/polaronMaxTime 100 us
+/sapphire/polaronImpurityMFP 10 um
+/sapphire/output/tag lam10um_100us
+/run/beamOn 40
+SapphireRecorder: run summary (tag lam10um_100us)
+  G4CMPDriftElectron: toPolaron 1445
+  G4CMPDriftElectronPolaron: bottom 325 bound_cascade 751 recombined_direct 18 top 351
+  G4CMPDriftHole: toPolaron 1445
+  G4CMPDriftHolePolaron: selfTrapped 1445

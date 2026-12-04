@@ -1,0 +1,15 @@
+[  8%] Building CXX object CMakeFiles/chargeLib.dir/src/ChargeActionInitialization.cc.o
+[ 16%] Building CXX object CMakeFiles/chargeLib.dir/src/ChargeConfigMessenger.cc.o
+[ 25%] Building CXX object CMakeFiles/chargeLib.dir/src/ChargeElectrodePattern.cc.o
+[ 33%] Building CXX object CMakeFiles/chargeLib.dir/src/ChargeConfigManager.cc.o
+[ 41%] Building CXX object CMakeFiles/chargeLib.dir/src/ChargeDetectorConstruction.cc.o
+[ 50%] Building CXX object CMakeFiles/chargeLib.dir/src/ChargeElectrodeSensitivity.cc.o
+[ 58%] Building CXX object CMakeFiles/chargeLib.dir/src/ChargePrimaryGeneratorAction.cc.o
+[ 66%] Linking CXX shared library libg4cmpCharge.dylib
+[ 66%] Built target chargeLib
+[ 75%] Building CXX object CMakeFiles/g4cmpCharge.dir/g4cmpCharge.cc.o
+[ 83%] Building CXX object CMakeFiles/g4cmpIonize.dir/g4cmpIonize.cc.o
+[ 91%] Linking CXX executable g4cmpIonize
+[ 91%] Built target g4cmpIonize
+[100%] Linking CXX executable g4cmpCharge
+[100%] Built target g4cmpCharge

@@ -1,0 +1,4 @@
+/random/setSeeds 4711 1
+/gun/number 20
+/run/initialize
+/run/beamOn 10
