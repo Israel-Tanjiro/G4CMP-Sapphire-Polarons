@@ -66,7 +66,7 @@ for src in sys.argv[1:]:
                 f" (event, lambda); lambda_um -1 = none; counts are electron-polaron fates\n")
         f.write(f"# commit {meta0.get('commit')}\n# geant4 {meta0.get('geant4')}\n"
                 f"# seed {meta0.get('seed')}\n# config {meta0.get('config')}\n"
-                f"# g4cmp {meta0.get('g4cmp')}\n")
+                f"# g4cmp {re.sub(r'polaronImpurityMFP_um \\S+', 'polaronImpurityMFP_um per-row(lambda_um)', str(meta0.get('g4cmp')))}\n")
         f.write("event,lambda_um,n_pairs," + ",".join(f"n_{x}" for x in FATES)
                 + ",dr_e_um,path_e_um,n_imp,cpu_s\n")
         for r in rows:
