@@ -1,0 +1,16 @@
+/control/verbose 0
+/run/verbose 0
+/random/setSeeds 101 1
+/sapphire/output/prefix /Users/quantum/Documents/Hole_Mass_tensor_G4CMP-holetensor/docs/verification/data/rcut/A_100um
+/sapphire/output/steps false
+/sapphire/output/tag A_100um
+/sapphire/maxTime 1.1 us
+/run/initialize
+/g4cmp/coulombCutoff 100 um
+/g4cmp/polaronMaxTime 1 us
+/sapphire/gunMode hit
+/sapphire/hitEnergy 1 keV
+/sapphire/hitSigma 1 um
+/gun/position 0 0 0 um
+/sapphire/fieldVcm 0 0 0
+/run/beamOn 40

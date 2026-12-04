@@ -1,0 +1,12 @@
+C_20000um N=40 exit 0 wall 354 s
+A_20000um N=40 exit 0 wall 693 s
+C_300um N=40 exit 0 wall 340 s
+A_300um N=40 exit 0 wall 738 s
+C_100um N=40 exit 0 wall 363 s
+A_30um N=40 exit 0 wall 563 s
+C_30um N=40 exit 0 wall 347 s
+A_10um N=40 exit 0 wall 286 s
+C_10um N=40 exit 0 wall 259 s
+A_5um N=40 exit 0 wall 144 s
+C_5um N=40 exit 0 wall 145 s
+./rcut_run.sh: line 20: 17501 Terminated: 15          $SAPPHIRE_EXE $mac > $out/$tag.log 2>&1
