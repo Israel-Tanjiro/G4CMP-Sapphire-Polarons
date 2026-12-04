@@ -26,11 +26,17 @@
 //
 // 20261203  I. Hernandez -- New
 // 20261204  I. Hernandez -- Fate boundPair; CPU time per event (events CSV).
+// 20261204  I. Hernandez -- Steps CSV: step length and, for e-polarons,
+//		E_kin + U (U from G4CMPPolaronRecombination, trapped charges).
 
 #include "SapphireActions.hh"
 #include "SapphireConfig.hh"
 #include "SapphireGun.hh"
+#include "G4AffineTransform.hh"
 #include "G4CMPConfigManager.hh"
+#include "G4CMPPolaronRecombination.hh"
+#include "G4ProcessTable.hh"
+#include "G4VTouchable.hh"
 #include "G4CMPUtils.hh"
 #include "G4Event.hh"
 #include "G4EventManager.hh"
@@ -116,7 +122,7 @@ void SapphireRecorder::Open() {
     header(steps, "steps: one row per recorded step (post-step point; step 0"
 	   " = start point)",
 	   "tag,event,track,parent,particle,step,process,x_um,y_um,z_um,t_ns,"
-	   "Ekin_eV,edep_eV,weight");
+	   "Ekin_eV,edep_eV,weight,len_nm,Etot_ueV");
   }
   tracks.open(openPrefix + "_tracks.csv");
   header(tracks, "tracks: one row per charge carrier or polaron",
@@ -240,9 +246,31 @@ void SapphireRecorder::Step(const G4Step* step) {
 	    << "," << r.t1/ns << "," << r.E1/eV << ","
 	    << (step->GetTotalEnergyDeposit()
 		+ step->GetNonIonizingEnergyDeposit())/eV
-	    << "," << r.weight << "\n";
+	    << "," << r.weight << "," << step->GetStepLength()/nm << ","
+	    << PolaronTotalEnergy(step)/(1e-6*eV) << "\n";
     }
   }
+}
+
+// E_kin + U for an electron polaron at the post-step point (0 otherwise);
+// U = potential energy in the field of the trapped charges, cutoff-shifted,
+// as G4CMPPolaronRecombination uses it
+
+G4double SapphireRecorder::PolaronTotalEnergy(const G4Step* step) const {
+  const G4Track* trk = step->GetTrack();
+  if (trk->GetDefinition()->GetParticleName() != "G4CMPDriftElectronPolaron")
+    return 0.;
+  static G4CMPPolaronRecombination* rec = nullptr;
+  if (!rec) rec = dynamic_cast<G4CMPPolaronRecombination*>(
+    G4ProcessTable::GetProcessTable()->FindProcess("G4CMPPolaronRecombination",
+						   trk->GetDefinition()));
+  const G4StepPoint* post = step->GetPostStepPoint();
+  const G4VPhysicalVolume* vol = post->GetPhysicalVolume();
+  if (!rec || !vol) return 0.;
+  const G4VTouchable* touch = post->GetTouchable();
+  const G4AffineTransform l2g(touch->GetRotation(), touch->GetTranslation());
+  return post->GetKineticEnergy()
+    + rec->PolaronPotentialEnergy(post->GetPosition(), vol, l2g);
 }
 
 G4String SapphireRecorder::Fate(const SapphireTrackRec& r) const {

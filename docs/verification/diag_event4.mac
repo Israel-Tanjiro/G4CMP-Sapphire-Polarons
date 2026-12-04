@@ -1,0 +1,26 @@
+# diag_event4.mac -- Step 0 of the hang fix (DECISIONS 2026-12-04): reproduce
+# the hang of source A, R_cut 100 um, event 4 (seed 101), with per-step
+# logging of E_kin + U for electron polarons (steps CSV, column Etot_ueV).
+# Identical to data/rcut/A_100um.mac except: steps written (every 1000th
+# transport step; interactions and track ends always), 5 events, and its own
+# output prefix.  Writing steps does not use random numbers, so event 4 is
+# the same event.  Run from docs/verification with a wall-clock limit:
+#   perl -e 'alarm shift; exec @ARGV' 600 $SAPPHIRE_EXE diag_event4.mac
+#   python3 diag_event4.py
+/control/verbose 0
+/run/verbose 0
+/random/setSeeds 101 1
+/sapphire/output/prefix data/rcut/diag_event4
+/sapphire/output/steps true
+/sapphire/output/stepStride 1000
+/sapphire/output/tag A_100um_diag
+/sapphire/maxTime 1.1 us
+/run/initialize
+/g4cmp/coulombCutoff 100 um
+/g4cmp/polaronMaxTime 1 us
+/sapphire/gunMode hit
+/sapphire/hitEnergy 1 keV
+/sapphire/hitSigma 1 um
+/gun/position 0 0 0 um
+/sapphire/fieldVcm 0 0 0
+/run/beamOn 5

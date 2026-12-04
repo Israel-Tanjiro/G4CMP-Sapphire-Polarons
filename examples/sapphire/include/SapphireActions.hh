@@ -63,6 +63,7 @@ private:
   ~SapphireRecorder();
   void Open();
   G4String Fate(const SapphireTrackRec& r) const;
+  G4double PolaronTotalEnergy(const G4Step* step) const;
 
   std::ofstream steps, tracks, events;
   G4String openPrefix;
