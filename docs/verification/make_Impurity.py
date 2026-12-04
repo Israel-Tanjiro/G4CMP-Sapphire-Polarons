@@ -17,13 +17,16 @@ Figure figures/Impurity_A.png/.pdf: fates vs lambda (log x; inf at right).
 """
 import numpy as np
 import matplotlib.pyplot as plt
+import os
 import vstyle as vs
 
-d, meta = vs.read("imp_A.csv")
+SUB = os.environ.get("IMP_DIR", "imp")
+
+d, meta = vs.read(f"{SUB}_A.csv")
 d = np.atleast_1d(d)
 lams = sorted(set(d["lambda_um"]), key=lambda x: np.inf if x < 0 else x)
 FATES = [("recombined_direct", "direct capture"), ("bound_cascade", "bound cascade"),
-         ("cloud_bound", "cloud bound (1 $\\mu$s)"), ("time_limit_other", "time limit, other"),
+         ("cloud_bound", "cloud bound (time limit)"), ("time_limit_other", "time limit, other"),
          ("trapped", "trapped"), ("top", "top electrode"), ("bottom", "bottom electrode"),
          ("wall", "walls"), ("other", "other")]
 
@@ -47,7 +50,7 @@ def label(l):
     return "inf" if l < 0 else f"{l:g}"
 
 
-print(f"source A: {vs.provenance(meta)}")
+print(f"source A ({SUB}): {vs.provenance(meta)}; {meta.get('g4cmp', '')}")
 res = {}
 for l in lams:
     s = d[d["lambda_um"] == l]
@@ -77,7 +80,7 @@ for l in lams:
           f"{r['path'][0]:.1f} +- {r['path'][1]:.1f} um, impurity scatterings per "
           f"polaron {r['imp']:.1f}, CPU {r['cpu'][0]:.2f} +- {r['cpu'][1]:.2f} s/event")
     try:
-        k, _ = vs.read(f"imp/A_lam{label(l)}um_kills.csv")
+        k, _ = vs.read(f"{SUB}/A_lam{label(l)}um_kills.csv")
         k = np.atleast_1d(k)
         for fate in ("cloud_bound", "bound_cascade", "top", "bottom"):
             kk = k[k["fate"] == fate]
@@ -91,7 +94,7 @@ for l in lams:
         passed = r["tl"][0] < 0.005 and abs(zt) <= 2
         print(f"  PASS (time limit < 0.005 and |z| <= 2): {passed}")
 
-if ref:
+if ref and SUB == "imp":
     step2 = {"recombined_direct": 7, "bound_cascade": 528, "top": 422, "bottom": 399,
              "wall": 30}
     same = all(ref["counts"][c] == n for c, n in step2.items()) and ref["pairs"] == 1450 \
@@ -138,4 +141,4 @@ bx.set_xlabel("$\\lambda_{imp}$ ($\\mu$m)", fontsize=18)
 bx.set_ylabel("electron distance ($\\mu$m)", fontsize=18)
 bx.tick_params(labelsize=16)
 bx.legend(fontsize=16)
-vs.save(fig, "Impurity_A")
+vs.save(fig, "Impurity_A" if SUB == "imp" else f"Impurity_A_{SUB}")

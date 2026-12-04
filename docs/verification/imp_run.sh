@@ -6,6 +6,8 @@
 # pure crystal).  Writes data/${IMP_DIR:-imp}/<SOURCE>_lam<LAMBDA>um_
 # {tracks,events,kills}.csv, .mac, .log.
 # Needs: SAPPHIRE_EXE (g4cmpSapphire), G4CMP_COMMIT, Geant4 and G4CMP env.
+# TLIM_US (optional, default 1): /g4cmp/polaronMaxTime in us; /sapphire/maxTime
+# is 1.1 x that.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 out=$here/data/${IMP_DIR:-imp}
@@ -17,6 +19,8 @@ case $src in
   *) echo "unknown source $src"; exit 1 ;;
 esac
 mkdir -p $out
+tlim=${TLIM_US:-1}
+tmax=$(python3 -c "print(1.1*$tlim)")
 for lam in "$@"; do
   tag=${src}_lam${lam}um
   mac=$out/$tag.mac
@@ -29,10 +33,10 @@ for lam in "$@"; do
 /sapphire/output/prefix $out/$tag
 /sapphire/output/steps false
 /sapphire/output/tag $tag
-/sapphire/maxTime 1.1 us
+/sapphire/maxTime $tmax us
 /run/initialize
 /g4cmp/coulombCutoff 20000 um
-/g4cmp/polaronMaxTime 1 us
+/g4cmp/polaronMaxTime $tlim us
 $impline
 /sapphire/gunMode hit
 /sapphire/hitEnergy $E
