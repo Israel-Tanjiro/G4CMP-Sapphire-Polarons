@@ -1,0 +1,47 @@
+#!/bin/bash
+# imp_run.sh SOURCE N LAMBDA_um [LAMBDA_um ...]
+# Impurity-scattering scan (Task 4, polaron-impurity-trapping): source as in
+# rcut_run.sh (same seeds), all pairs (R_cut 20000 um), 1 us bound limit,
+# trapping off, /sapphire/polaronImpurityMFP LAMBDA um ("inf" = off, the
+# pure crystal).  Writes data/${IMP_DIR:-imp}/<SOURCE>_lam<LAMBDA>um_
+# {tracks,events,kills}.csv, .mac, .log.
+# Needs: SAPPHIRE_EXE (g4cmpSapphire), G4CMP_COMMIT, Geant4 and G4CMP env.
+set -e
+here=$(cd "$(dirname "$0")" && pwd)
+out=$here/data/${IMP_DIR:-imp}
+src=$1; n=$2; shift 2
+case $src in
+  A) E="1 keV"; pos="0 0 0 um";   seed=101 ;;
+  B) E="3 keV"; pos="0 0 0 um";   seed=102 ;;
+  C) E="1 keV"; pos="0 0 245 um"; seed=103 ;;
+  *) echo "unknown source $src"; exit 1 ;;
+esac
+mkdir -p $out
+for lam in "$@"; do
+  tag=${src}_lam${lam}um
+  mac=$out/$tag.mac
+  if [ "$lam" = inf ]; then impline="# /sapphire/polaronImpurityMFP not set (off)"
+  else impline="/sapphire/polaronImpurityMFP $lam um"; fi
+  cat > $mac <<MAC
+/control/verbose 0
+/run/verbose 0
+/random/setSeeds $seed 1
+/sapphire/output/prefix $out/$tag
+/sapphire/output/steps false
+/sapphire/output/tag $tag
+/sapphire/maxTime 1.1 us
+/run/initialize
+/g4cmp/coulombCutoff 20000 um
+/g4cmp/polaronMaxTime 1 us
+$impline
+/sapphire/gunMode hit
+/sapphire/hitEnergy $E
+/sapphire/hitSigma 1 um
+/gun/position $pos
+/sapphire/fieldVcm 0 0 0
+/run/beamOn $n
+MAC
+  t0=$(date +%s)
+  $SAPPHIRE_EXE $mac > $out/$tag.log 2>&1
+  echo "$tag N=$n exit $? wall $(( $(date +%s) - t0 )) s"
+done

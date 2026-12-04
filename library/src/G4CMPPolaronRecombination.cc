@@ -21,6 +21,7 @@
 #include "G4LatticeManager.hh"
 #include "G4LatticePhysical.hh"
 #include "G4ParticleDefinition.hh"
+#include "G4PhysicalConstants.hh"
 #include "G4Step.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4Track.hh"
@@ -158,6 +159,8 @@ void G4CMPPolaronRecombination::UpdateDrift(const G4Track& track) {
     transportOnly = (pname == "Transportation" ||
 		     pname == "CoupledTransportation" ||
 		     pname == "StepLimiter" || pname == "G4CMPTimeStepper" ||
+		     pname == "G4CMPPolaronImpurityScattering" ||
+		     pname == "G4CMPPolaronTrapping" ||
 		     pname == GetProcessName());
   }
 
@@ -317,6 +320,7 @@ void G4CMPPolaronRecombination::Capture(const G4Track& aTrack, G4int index,
 		JustWarning, "Negative recombination energy; deposited as 0.");
   }
 
+  FillKillInfo(aTrack);			// Before the hole is removed
   G4CMPTrappedChargeRegistry::Instance()->Deactivate(index);
 
   std::vector<G4Track*> phonons;
@@ -344,6 +348,8 @@ void G4CMPPolaronRecombination::BoundPair(const G4Track& aTrack) {
   counts.nTimeLimit++;
   lastOutcome = kTimeLimit;
 
+  FillKillInfo(aTrack);			// Before the registry changes
+
   if (verboseLevel > 0) {
     G4cout << GetProcessName() << ": e-polaron older than "
 	   << G4CMPConfigManager::GetPolaronMaxTime()/ns << " ns at "
@@ -355,4 +361,55 @@ void G4CMPPolaronRecombination::BoundPair(const G4Track& aTrack) {
   aParticleChange.ProposeNonIonizingEnergyDeposit(Ekin);
   aParticleChange.ProposeEnergy(0.);
   aParticleChange.ProposeTrackStatus(fStopAndKill);
+}
+
+
+// State of an e-polaron at its end (diagnostics; no random numbers)
+
+void G4CMPPolaronRecombination::FillKillInfo(const G4Track& track) {
+  const G4VTouchable* touch = track.GetTouchable();
+  FillKillInfo(track.GetPosition(), track.GetMomentum(),
+	       track.GetKineticEnergy(), track.GetVolume(),
+	       G4AffineTransform(touch->GetRotation(), touch->GetTranslation()));
+}
+
+void G4CMPPolaronRecombination::
+FillKillInfo(const G4ThreeVector& gpos, const G4ThreeVector& p,
+	     G4double Ekin, const G4VPhysicalVolume* vol,
+	     const G4AffineTransform& localToGlobal) {
+  lastKill = KillInfo();
+  lastKill.Ekin = Ekin;
+  lastKill.position = gpos;
+  if (!vol) return;
+
+  lastKill.Uall = PolaronPotentialEnergy(gpos, vol, localToGlobal);
+
+  G4double rho = DBL_MAX, r = DBL_MAX;
+  const G4int ih = NearestHole(gpos, vol, rho, r);
+  const G4CMPTrappedChargeRegistry* reg = G4CMPTrappedChargeRegistry::Instance();
+  if (ih >= 0 && rho < DBL_MAX) {
+    const G4CMPTrappedCharge& h = reg->Get(ih);
+    const G4ThreeVector dr = gpos - h.position;
+    lastKill.Upair = -eplus*field->ChargePotential(h.charge, dr);
+    lastKill.rNear = r;
+    lastKill.rhoNear = rho;
+    const G4ThreeVector Epair = field->ChargeField(h.charge, dr);
+    const G4ThreeVector Eoth = field->GetTrappedChargeField(gpos) - Epair;
+    lastKill.tidal = (Epair.mag() > 0. ? Eoth.mag()/Epair.mag() : -1.);
+  }
+
+  // Centroid of the live positive charges in this crystal
+  G4ThreeVector c;
+  for (const G4CMPTrappedCharge& q: reg->Charges()) {
+    if (!q.active || q.charge <= 0. || (q.volume && q.volume != vol)) continue;
+    c += q.position;
+    lastKill.nPos++;
+  }
+  if (lastKill.nPos > 0) {
+    c /= lastKill.nPos;
+    lastKill.cloudCentre = c;
+    lastKill.rCloud = (gpos - c).mag();
+    // p is in energy units (p c): L/hbar = |dr x p c| / (hbar c)
+    lastKill.Lcloud = ((gpos - c).cross(p)).mag()/(hbar_Planck*c_light);
+  }
 }

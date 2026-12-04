@@ -60,6 +60,8 @@
 // 20261202  I. Hernandez -- Add coulombCutoff (trapped-charge field range; <=0 = auto).
 // 20261202  I. Hernandez -- Add polaronMaxTime (bound-pair time limit).
 // 20261204  I. Hernandez -- Add polaronBoundCascade (bound test, recombination).
+// 20261204  I. Hernandez -- Add polaronImpurityMFP (elastic impurity scattering)
+//		and polaronTrappingMFP (e-polaron trapping).
 
 #include "globals.hh"
 #include <iosfwd>
@@ -101,6 +103,8 @@ public:
   static G4double GetCoulombCutoff()     { return Instance()->coulombCutoff; }
   static G4double GetPolaronMaxTime()    { return Instance()->polaronMaxTime; }
   static G4bool PolaronBoundCascade()    { return Instance()->boundCascade; }
+  static G4double GetPolaronImpurityMFP() { return Instance()->polaronImpurityMFP; }
+  static G4double GetPolaronTrappingMFP() { return Instance()->polaronTrappingMFP; }
   static G4bool CreateChargeCloud()      { return Instance()->chargeCloud; }
   static G4bool RecordMinETracks()       { return Instance()->recordMinE; }
   static G4double GetSurfaceClearance()  { return Instance()->clearance; }
@@ -166,6 +170,8 @@ public:
   static void SetCoulombCutoff(G4double value) { Instance()->coulombCutoff = value; }
   static void SetPolaronMaxTime(G4double value) { Instance()->polaronMaxTime = value; }
   static void PolaronBoundCascade(G4bool value) { Instance()->boundCascade = value; }
+  static void SetPolaronImpurityMFP(G4double value) { Instance()->polaronImpurityMFP = value; }
+  static void SetPolaronTrappingMFP(G4double value) { Instance()->polaronTrappingMFP = value; }
   static void SetIVRateModel(G4String value) { Instance()->IVRateModel = value; }
   static void CreateChargeCloud(G4bool value) { Instance()->chargeCloud = value; }
   static void SetSafetyNSweep2D(G4int value) { Instance()->safetyNSweep2D = value; }
@@ -263,6 +269,8 @@ private:
   G4double coulombCutoff; // Trapped-charge field range; <=0: 3 r_c(T), >= 10 um ($G4CMP_COULOMB_CUTOFF, um)
   G4double polaronMaxTime; // e-polaron age limit -> bound pair ($G4CMP_POLARON_MAX_TIME, ns)
   G4bool boundCascade;   // Bound e-polaron/hole pairs recombine at once ($G4CMP_POLARON_BOUND_CASCADE)
+  G4double polaronImpurityMFP; // e-polaron elastic impurity MFP, DBL_MAX = none ($G4CMP_POLARON_IMPURITY_MFP, um)
+  G4double polaronTrappingMFP; // e-polaron trapping MFP, DBL_MAX = none ($G4CMP_POLARON_TRAPPING_MFP, um)
   G4bool chargeCloud;    // Produce e/h pairs around position ($G4CMP_CHARGE_CLOUD) 
   G4bool recordMinE;     // Store below-minimum track energy as NIEL when killed
   G4VNIELPartition* nielPartition; // Function class to compute non-ionizing ($G4CMP_NIEL_FUNCTION)

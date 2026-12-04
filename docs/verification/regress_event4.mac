@@ -1,0 +1,24 @@
+# regress_event4.mac -- regression check for the event-4 freeze (hang fix,
+# DECISIONS 2026-12-04): source A, R_cut 100 um, seed 101, 5 events, as
+# data/rcut/A_100um.mac (where event 4 hung > 12 h before the bound cascade).
+# Own output folder data/regress/ (the Step 0 files in data/rcut/ stay).
+# Pass: the run finishes (run summary in the log) within minutes.
+# Run from docs/verification:
+#   mkdir -p data/regress
+#   perl -e 'alarm shift; exec @ARGV' 600 $SAPPHIRE_EXE regress_event4.mac > data/regress/diag_event4.log 2>&1
+/control/verbose 0
+/run/verbose 0
+/random/setSeeds 101 1
+/sapphire/output/prefix data/regress/diag_event4
+/sapphire/output/steps false
+/sapphire/output/tag A_100um_regress
+/sapphire/maxTime 1.1 us
+/run/initialize
+/g4cmp/coulombCutoff 100 um
+/g4cmp/polaronMaxTime 1 us
+/sapphire/gunMode hit
+/sapphire/hitEnergy 1 keV
+/sapphire/hitSigma 1 um
+/gun/position 0 0 0 um
+/sapphire/fieldVcm 0 0 0
+/run/beamOn 5

@@ -13,6 +13,7 @@
 #ifndef SapphireActions_hh
 #define SapphireActions_hh 1
 
+#include "G4CMPPolaronRecombination.hh"
 #include "G4CMPStackingAction.hh"
 #include "G4ThreeVector.hh"
 #include "G4UserEventAction.hh"
@@ -45,7 +46,10 @@ struct SapphireTrackRec {
   G4String lastProc = "none";
   G4bool timeLimited = false;
   G4double tLocal = 0.;		// Track local time at the end
+  G4int nImp = 0;			// Impurity scatterings (e-polarons)
   G4int recOutcome = 0;		// G4CMPPolaronRecombination::Outcome at the end
+  G4bool haveKill = false;		// e-polaron end state (kills CSV)
+  G4CMPPolaronRecombination::KillInfo kill;
 };
 
 class SapphireRecorder {
@@ -69,14 +73,14 @@ private:
   G4double PolaronTotalEnergy(const G4Step* step) const;
   static G4CMPPolaronRecombination* Recombination(const G4ParticleDefinition* pd);
 
-  std::ofstream steps, tracks, events;
+  std::ofstream steps, tracks, events, kills;
   G4String openPrefix;
   G4int evtID = 0;
   std::map<G4int, SapphireTrackRec> live;	// trackID -> record (this event)
 
   // Event totals (charge units of e, weighted)
   G4int nE = 0, nH = 0, nEpol = 0, nHpol = 0, nTrapE = 0, nTrapH = 0, nRecomb = 0,
-    nBound = 0, nCascade = 0;
+    nBound = 0, nCascade = 0, nImp = 0, nTLother = 0;
   double cpu0 = 0.;			// std::clock() at the start of the event
   G4double qTop = 0., qBot = 0., qWall = 0., evPromptPh = 0.;
 

@@ -59,6 +59,9 @@
 // 20261202  I. Hernandez -- New process (recombination at trapped holes).
 // 20261204  I. Hernandez -- Bound cascade (bound test with tidal guard);
 //		outcome of the last end (GetLastOutcome).
+// 20261204  I. Hernandez -- State at the end of an e-polaron (FillKillInfo,
+//		GetLastKill), before the registry changes or the kinetic
+//		energy is deposited.
 
 #ifndef G4CMPPolaronRecombination_hh
 #define G4CMPPolaronRecombination_hh 1
@@ -117,6 +120,27 @@ public:
   G4bool IsBoundPair(G4double Ekin, const G4ThreeVector& gpos,
 		     size_t holeIndex) const;
 
+  // State of an e-polaron where it ends (filled here at capture, bound
+  // cascade and time limit before the registry changes; other processes or
+  // user code may call FillKillInfo themselves, e.g. before trapping):
+  // E_kin; U over the live (active) registry charges, anisotropic and
+  // cutoff-shifted; for the nearest hole (in rho, within the cutoff;
+  // rNear = -1 if none) U_pair, |r|, rho and the tidal ratio
+  // |E_others|/|E_pair|; the centroid of the live positive charges (nPos
+  // of them), the distance to it and the angular momentum about it,
+  // L = |(r - r_c) x p| / hbar (0 if nPos = 0)
+  struct KillInfo {
+    G4double Ekin = 0., Uall = 0., Upair = 0., rNear = -1., rhoNear = -1.,
+	     tidal = -1., rCloud = -1., Lcloud = 0.;
+    G4int nPos = 0;
+    G4ThreeVector position, cloudCentre;
+  };
+  void FillKillInfo(const G4ThreeVector& gpos, const G4ThreeVector& p,
+		    G4double Ekin, const G4VPhysicalVolume* vol,
+		    const G4AffineTransform& localToGlobal);
+  void FillKillInfo(const G4Track& track);	// Current track state
+  const KillInfo& GetLastKill() const { return lastKill; }
+
   // Energy terms of the last capture (for tests)
   G4double GetLastRelease() const { return lastRelease; }
   G4double GetLastPotentialEnergy() const { return lastU; }
@@ -148,6 +172,7 @@ private:
   G4double lastRelease, lastU;
   G4int lastStepNo;			// Step already counted for drift
   Outcome lastOutcome;
+  KillInfo lastKill;
   G4int pendingBound;			// Hole index from the step limit
 
   G4CMPPolaronRecombination(G4CMPPolaronRecombination&);

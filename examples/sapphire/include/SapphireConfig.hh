@@ -64,7 +64,7 @@ private:
 
   G4UIdirectory* dir;
   G4UIcmdWithADoubleAndUnit *thickCmd, *widthCmd, *tempCmd, *hitECmd, *maxTCmd,
-    *hitSCmd;
+    *hitSCmd, *impCmd, *trapCmd;
   G4UIcmdWithAString *cAxisCmd, *gunModeCmd, *prefixCmd, *tagCmd;
   G4UIcmdWithABool *wallCmd, *isoCmd, *phononCmd, *stepsCmd;
   G4UIcmdWith3Vector* fieldCmd;

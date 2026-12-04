@@ -50,7 +50,9 @@ so that the commit is written into the CSV headers.
 | `hitEnergy`, `hitSigma` | 1 keV, 1 µm | hit energy and the Gaussian spread of the charge cloud |
 | `isotropic` | false | random direction per gun particle |
 | `trackPhonons` | false | false: phonon energy is counted per carrier, then the phonon is killed |
-| `maxTime` | 1 µs | carriers are killed after this time (fate `timeLimit`) |
+| `maxTime` | 1 µs | carriers are killed after this time (fate `time_limit_other`) |
+| `polaronImpurityMFP` | off | e-polaron elastic impurity mean free path (`G4CMPPolaronImpurityScattering`); ≤ 0 or not set: off |
+| `polaronTrappingMFP` | off | e-polaron trapping length (`G4CMPPolaronTrapping`); ≤ 0 or not set: off |
 | `output/prefix`, `output/tag` | sapphire, run | same prefix = append (loops); the tag labels the rows |
 | `output/steps`, `output/stepStride` | true, 1 | per-step file; keep every N-th transport step (interactions and ends always kept) |
 
@@ -69,11 +71,21 @@ and then one column line with units.
 - `<prefix>_steps.csv`: one row per kept step (position in µm, time in ns,
   kinetic energy in eV, process).
 - `<prefix>_tracks.csv`: one row per carrier or polaron: start, end, path,
-  Luke and LO phonons emitted (number and energy), last process, and fate
-  (`toPolaron`, `selfTrapped`, `trapped`, `recombined`, `top`, `bottom`,
-  `wall`, `timeLimit`).
+  Luke and LO phonons emitted (number and energy), last process, fate, and
+  impurity scatterings (`nImp`). Fates: `toPolaron`, `selfTrapped`,
+  `trapped`, `recombined_direct`, `bound_cascade`, `cloud_bound`
+  (e-polaron at `/g4cmp/polaronMaxTime` with E_kin + U < 0),
+  `time_limit_other`, `top`, `bottom`, `wall` (before 2026-12-04:
+  `recombined`, `boundPair`, `timeLimit`). `E1_eV` of a track that ends at
+  zero energy is its kinetic energy at the start of the last step.
 - `<prefix>_events.csv`: one row per event: pairs, prompt phonon energy,
-  charge collected at each electrode, trapped and recombined counts.
+  charge collected at each electrode, fate counts, impurity scatterings,
+  CPU time.
+- `<prefix>_kills.csv`: one row per e-polaron end: E_kin, U over the live
+  trapped charges, nearest hole (U_pair, distance, tidal ratio), distance to
+  the hole-cloud centroid and angular momentum about it (ħ).
+- The header line `# g4cmp ...` gives the impurity and trapping mean free
+  paths (-1 = off), `polaronMaxTime`, `coulombCutoff` and `boundCascade`.
 
 ## Known limits (2026-12-03)
 

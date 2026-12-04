@@ -30,6 +30,9 @@
 // 20261202  I. Hernandez -- Add G4CMPLOPhononEmission to bare e- (polar lattices).
 // 20261202  I. Hernandez -- Electron polarons get TimeStepper and Luke scattering.
 // 20261202  I. Hernandez -- Electron polarons get G4CMPPolaronRecombination.
+// 20261204  I. Hernandez -- Electron polarons get G4CMPPolaronImpurityScattering
+//		and G4CMPPolaronTrapping (both inactive unless their mean free
+//		paths are set).
 
 #include "G4CMPPhysics.hh"
 #include "G4CMPBogoliubovQP.hh"
@@ -42,6 +45,8 @@
 #include "G4CMPBareToPolaron.hh"
 #include "G4CMPHolePolaronRest.hh"
 #include "G4CMPLOPhononEmission.hh"
+#include "G4CMPPolaronImpurityScattering.hh"
+#include "G4CMPPolaronTrapping.hh"
 #include "G4CMPPolaronRecombination.hh"
 #include "G4CMPDriftRecombinationProcess.hh"
 #include "G4CMPDriftTrappingProcess.hh"
@@ -231,6 +236,8 @@ void G4CMPPhysics::ConstructProcess() {
   AddG4CMPProcess(tmStep, particle);
   AddG4CMPProcess(luke, particle);
   AddG4CMPProcess(new G4CMPPolaronRecombination, particle);
+  AddG4CMPProcess(new G4CMPPolaronImpurityScattering, particle);
+  AddG4CMPProcess(new G4CMPPolaronTrapping, particle);
   AddG4CMPProcess(driftB, particle);
   AddG4CMPProcess(eLimit, particle);
 

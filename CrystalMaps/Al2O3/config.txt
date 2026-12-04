@@ -44,6 +44,13 @@ epsilon_perp 9.2725	# Perpendicular to c (lattice x, y)
 epsilon_par 11.3486	# Parallel to c (lattice z)
 # e-polaron capture radius at a trapped charge: a* = eps a0 m0/m* = 1.8 nm
 captureRadius 1.8 nm
+# e-polaron elastic impurity scattering (G4CMPPolaronImpurityScattering) and
+# trapping (G4CMPPolaronTrapping): not lattice parameters, no value set here
+# (both off by default).  Set the mean free paths per run with
+# /sapphire/polaronImpurityMFP and /sapphire/polaronTrappingMFP (examples/
+# sapphire) or $G4CMP_POLARON_IMPURITY_MFP, $G4CMP_POLARON_TRAPPING_MFP (um).
+# lambda_imp is unconstrained except lambda_imp >~ 0.1 um (low-T mobility,
+# estimate); see docs/DECISIONS.md and docs/PARAMETERS.md.
 # Electron (large) polaron mass: 0.25 (1 + alpha_eff/6) = 0.300 m0, Heinz et
 # al., PRL 90, 247401.  Systematic range 0.29-0.32: edit this value.
 polaronMass_e 0.300	# per m(electron)

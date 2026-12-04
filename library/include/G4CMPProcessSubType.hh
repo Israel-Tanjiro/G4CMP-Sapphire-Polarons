@@ -11,6 +11,7 @@
 // 20200504 M. Kelsey -- Remove impact subtype here; set values explicitly
 // 20261202 I. Hernandez -- Add fBareToPolaron, fHolePolaronRest,
 //			  fLOPhononEmission, fPolaronRecombination
+// 20261204 I. Hernandez -- Add fPolaronImpurityScattering
 
 #ifndef G4CMPProcessSubType_hh
 #define G4CMPProcessSubType_hh 1
@@ -45,7 +46,8 @@ enum G4CMPProcessSubType {
   fBareToPolaron = 322,
   fHolePolaronRest = 323,
   fLOPhononEmission = 324,
-  fPolaronRecombination = 325
+  fPolaronRecombination = 325,
+  fPolaronImpurityScattering = 326
 };
 
 #endif	/* G4CMPProcessSubType_hh */

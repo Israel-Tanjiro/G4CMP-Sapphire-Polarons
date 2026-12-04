@@ -6,8 +6,12 @@
 /// \file sapphire/src/SapphireConfig.cc
 //
 // 20261203  I. Hernandez -- New
+// 20261204  I. Hernandez -- /sapphire/polaronImpurityMFP, polaronTrappingMFP
+//		(G4CMPConfigManager; <= 0 or not given: off)
 
 #include "SapphireConfig.hh"
+#include "G4CMPConfigManager.hh"
+#include <cfloat>
 #include "G4UIcmdWith3Vector.hh"
 #include "G4UIcmdWithABool.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
@@ -59,6 +63,8 @@ SapphireConfig::SapphireConfig() {
   hitECmd  = dcmd(this, "/sapphire/hitEnergy", "Ionizing energy per hit (gunMode hit)", "keV", "Energy");
   hitSCmd  = dcmd(this, "/sapphire/hitSigma", "Gaussian spread (x, y, z) of the e-h cloud of a hit (0: point)", "um", "Length");
   maxTCmd  = dcmd(this, "/sapphire/maxTime", "Kill charge carriers after this global time", "ns", "Time");
+  impCmd   = dcmd(this, "/sapphire/polaronImpurityMFP", "e-polaron elastic impurity mean free path (G4CMPPolaronImpurityScattering); <= 0: none (default)", "um", "Length");
+  trapCmd  = dcmd(this, "/sapphire/polaronTrappingMFP", "e-polaron trapping length (G4CMPPolaronTrapping); <= 0: none (default)", "um", "Length");
 
   cAxisCmd = scmd(this, "/sapphire/cAxis", "c axis along z (normal to electrodes) or along x (in plane), before /run/initialize", "normal inplane");
   gunModeCmd = scmd(this, "/sapphire/gunMode", "particle: /gun/particle etc.; hit: e-h pairs + phonons from /sapphire/hitEnergy at /gun/position", "particle hit");
@@ -82,7 +88,7 @@ SapphireConfig::SapphireConfig() {
 
 SapphireConfig::~SapphireConfig() {
   delete thickCmd; delete widthCmd; delete tempCmd; delete hitECmd; delete hitSCmd;
-  delete maxTCmd; delete cAxisCmd; delete gunModeCmd; delete prefixCmd;
+  delete maxTCmd; delete impCmd; delete trapCmd; delete cAxisCmd; delete gunModeCmd; delete prefixCmd;
   delete tagCmd; delete wallCmd; delete isoCmd; delete phononCmd;
   delete stepsCmd; delete fieldCmd; delete strideCmd; delete dir;
 }
@@ -94,6 +100,14 @@ void SapphireConfig::SetNewValue(G4UIcommand* cmd, G4String value) {
   if (cmd == hitECmd) hitEnergy = hitECmd->GetNewDoubleValue(value);
   if (cmd == hitSCmd) hitSigma = hitSCmd->GetNewDoubleValue(value);
   if (cmd == maxTCmd) maxTime = maxTCmd->GetNewDoubleValue(value);
+  if (cmd == impCmd) {
+    const G4double mfp = impCmd->GetNewDoubleValue(value);
+    G4CMPConfigManager::SetPolaronImpurityMFP(mfp > 0. ? mfp : DBL_MAX);
+  }
+  if (cmd == trapCmd) {
+    const G4double mfp = trapCmd->GetNewDoubleValue(value);
+    G4CMPConfigManager::SetPolaronTrappingMFP(mfp > 0. ? mfp : DBL_MAX);
+  }
   if (cmd == cAxisCmd) cAxis = value;
   if (cmd == gunModeCmd) gunMode = value;
   if (cmd == prefixCmd) prefix = value;
