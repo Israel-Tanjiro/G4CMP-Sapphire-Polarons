@@ -12,11 +12,13 @@
 /// creator process (Luke, LO, other).  Unless /sapphire/trackPhonons is
 /// true, phonons are killed when created (their energy is already counted).
 ///
-/// Fates (last step): toPolaron, selfTrapped, trapped, recombined, boundPair
-/// (e-polaron reached /g4cmp/polaronMaxTime: G4CMPPolaronRecombination stops
-/// it and registers it as a trapped -e; usually bound to a trapped hole, but
-/// any polaron that old ends this way), top, bottom, wall (absorbed at that
-/// surface), timeLimit (/sapphire/maxTime), or "stopped:<process>".
+/// Fates (last step): toPolaron, selfTrapped, trapped, recombined (direct
+/// capture within r_cap), bound_cascade (bound to a hole, E_kin + U_pair < 0
+/// with the tidal guard: recombines at once), boundPair (e-polaron reached
+/// /g4cmp/polaronMaxTime: G4CMPPolaronRecombination stops it and registers
+/// it as a trapped -e), top, bottom, wall (absorbed at that surface),
+/// timeLimit (/sapphire/maxTime), or "stopped:<process>".  The three
+/// G4CMPPolaronRecombination ends are told apart by its GetLastOutcome().
 ///
 /// Every file starts with '#' provenance lines (commit from $G4CMP_COMMIT,
 /// Geant4 version, seed, configuration) and one column line with units.
@@ -28,6 +30,8 @@
 // 20261204  I. Hernandez -- Fate boundPair; CPU time per event (events CSV).
 // 20261204  I. Hernandez -- Steps CSV: step length and, for e-polarons,
 //		E_kin + U (U from G4CMPPolaronRecombination, trapped charges).
+// 20261204  I. Hernandez -- Fates bound_cascade (bound test) and boundPair
+//		(time limit) from G4CMPPolaronRecombination::GetLastOutcome().
 
 #include "SapphireActions.hh"
 #include "SapphireConfig.hh"
@@ -134,7 +138,8 @@ void SapphireRecorder::Open() {
   header(events, "events: one row per event (charges in units of e, weighted)",
 	 "tag,event,gunMode,Ehit_eV,n_e,n_h,Eprompt_phonon_eV,Q_top_e,"
 	 "Q_bottom_e,Q_wall_e,n_e_polaron,n_h_polaron,n_trapped_e,"
-	 "n_trapped_h,n_recombined,Ex_Vcm,Ey_Vcm,Ez_Vcm,n_boundPair,cpu_s");
+	 "n_trapped_h,n_recombined,Ex_Vcm,Ey_Vcm,Ez_Vcm,n_boundPair,cpu_s,"
+	 "n_bound_cascade");
   G4cout << "SapphireRecorder: writing " << openPrefix << "_{"
 	 << (c->writeSteps ? "steps," : "") << "tracks,events}.csv" << G4endl;
 }
@@ -155,7 +160,7 @@ void SapphireRecorder::EndRun() {
 void SapphireRecorder::BeginEvent(G4int evt) {
   evtID = evt;
   live.clear();
-  nE = nH = nEpol = nHpol = nTrapE = nTrapH = nRecomb = nBound = 0;
+  nE = nH = nEpol = nHpol = nTrapE = nTrapH = nRecomb = nBound = nCascade = 0;
   cpu0 = std::clock();
   qTop = qBot = qWall = evPromptPh = 0.;
 }
@@ -169,7 +174,7 @@ void SapphireRecorder::EndEvent() {
 	 << qWall << "," << nEpol << "," << nHpol << "," << nTrapE << ","
 	 << nTrapH << "," << nRecomb << "," << E.x() << "," << E.y() << ","
 	 << E.z() << "," << nBound << ","
-	 << (std::clock() - cpu0)/CLOCKS_PER_SEC << "\n";
+	 << (std::clock() - cpu0)/CLOCKS_PER_SEC << "," << nCascade << "\n";
 }
 
 void SapphireRecorder::TrackStart(const G4Track* trk) {
@@ -217,6 +222,10 @@ void SapphireRecorder::Step(const G4Step* step) {
   r.E1 = post->GetKineticEnergy();
   r.lastProc = pn;
   r.tLocal = trk->GetLocalTime();
+  if (pn == "G4CMPPolaronRecombination" && trk->GetTrackStatus() != fAlive) {
+    const G4CMPPolaronRecombination* rec = Recombination(trk->GetDefinition());
+    r.recOutcome = rec ? rec->GetLastOutcome() : 0;
+  }
 
   // Phonons emitted in this step, by creator process (energy x relative weight)
   const std::vector<const G4Track*>* secs = step->GetSecondaryInCurrentStep();
@@ -252,6 +261,15 @@ void SapphireRecorder::Step(const G4Step* step) {
   }
 }
 
+G4CMPPolaronRecombination*
+SapphireRecorder::Recombination(const G4ParticleDefinition* pd) {
+  static G4CMPPolaronRecombination* rec = nullptr;
+  if (!rec) rec = dynamic_cast<G4CMPPolaronRecombination*>(
+    G4ProcessTable::GetProcessTable()->FindProcess("G4CMPPolaronRecombination",
+						   pd));
+  return rec;
+}
+
 // E_kin + U for an electron polaron at the post-step point (0 otherwise);
 // U = potential energy in the field of the trapped charges, cutoff-shifted,
 // as G4CMPPolaronRecombination uses it
@@ -260,10 +278,7 @@ G4double SapphireRecorder::PolaronTotalEnergy(const G4Step* step) const {
   const G4Track* trk = step->GetTrack();
   if (trk->GetDefinition()->GetParticleName() != "G4CMPDriftElectronPolaron")
     return 0.;
-  static G4CMPPolaronRecombination* rec = nullptr;
-  if (!rec) rec = dynamic_cast<G4CMPPolaronRecombination*>(
-    G4ProcessTable::GetProcessTable()->FindProcess("G4CMPPolaronRecombination",
-						   trk->GetDefinition()));
+  G4CMPPolaronRecombination* rec = Recombination(trk->GetDefinition());
   const G4StepPoint* post = step->GetPostStepPoint();
   const G4VPhysicalVolume* vol = post->GetPhysicalVolume();
   if (!rec || !vol) return 0.;
@@ -278,9 +293,13 @@ G4String SapphireRecorder::Fate(const SapphireTrackRec& r) const {
   if (r.timeLimited) return "timeLimit";
   if (p == "G4CMPBareToPolaron") return "toPolaron";
   if (p == "G4CMPHolePolaronRest") return "selfTrapped";
-  if (p == "G4CMPPolaronRecombination" &&
-      r.tLocal >= G4CMPConfigManager::GetPolaronMaxTime()*(1.-1e-9))
-    return "boundPair";
+  if (p == "G4CMPPolaronRecombination") {
+    if (r.recOutcome == G4CMPPolaronRecombination::kBoundCascade)
+      return "bound_cascade";
+    if (r.recOutcome == G4CMPPolaronRecombination::kTimeLimit ||
+	r.tLocal >= G4CMPConfigManager::GetPolaronMaxTime()*(1.-1e-9))
+      return "boundPair";
+  }
   if (p.find("Recomb") != std::string::npos) return "recombined";
   if (p.find("Trap") != std::string::npos) return "trapped";
   const SapphireConfig* c = SapphireConfig::Instance();
@@ -309,6 +328,7 @@ void SapphireRecorder::TrackEnd(const G4Track* trk) {
   }
   if (fate == "recombined") nRecomb++;
   if (fate == "boundPair") nBound++;
+  if (fate == "bound_cascade") nCascade++;
   runFates[r.particle][fate]++;
 
   const G4ThreeVector& E = c->fieldVcm;

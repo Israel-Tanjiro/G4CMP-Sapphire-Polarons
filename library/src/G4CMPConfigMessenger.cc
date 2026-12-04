@@ -50,6 +50,7 @@
 // 20261202  I. Hernandez -- Add /g4cmp/holeEnergyToPhonons, loEnergyToPhonons.
 // 20261202  I. Hernandez -- Add /g4cmp/holeSelfTrapping.
 // 20261202  I. Hernandez -- Add /g4cmp/coulombCutoff, /g4cmp/polaronMaxTime.
+// 20261204  I. Hernandez -- Add /g4cmp/polaronBoundCascade.
 
 #include "G4CMPConfigMessenger.hh"
 #include "G4CMPConfigManager.hh"
@@ -70,7 +71,7 @@ G4CMPConfigMessenger::G4CMPConfigMessenger(G4CMPConfigManager* mgr)
     pBounceCmd(0), qpBounceCmd(0), maxStepsCmd(0), maxLukeCmd(0),
     pSurfStepLimitCmd(0), safetyNSweep2DCmd(0), clearCmd(0), minEPhononCmd(0),
     minEChargeCmd(0), sampleECmd(0), phonEprimCmd(0), comboStepCmd(0),
-    trapEMFPCmd(0), coulombCutCmd(0), polMaxTimeCmd(0), trapHMFPCmd(0), eDTrapIonMFPCmd(0), eATrapIonMFPCmd(0),
+    trapEMFPCmd(0), coulombCutCmd(0), polMaxTimeCmd(0), boundCascadeCmd(0), trapHMFPCmd(0), eDTrapIonMFPCmd(0), eATrapIonMFPCmd(0),
     hDTrapIonMFPCmd(0), hATrapIonMFPCmd(0),
     tempCmd(0), pSurfStepSizeCmd(0), recombScaleCmd(0), minstepCmd(0),
     makePhononCmd(0), makeChargeCmd(0), lukePhononCmd(0), dirCmd(0),
@@ -260,6 +261,11 @@ G4CMPConfigMessenger::G4CMPConfigMessenger(G4CMPConfigManager* mgr)
        "e-polaron age limit; older polarons are recorded as bound pairs (trapped -e)");
   polMaxTimeCmd->SetUnitCategory("Time");
 
+  boundCascadeCmd = CreateCommand<G4UIcmdWithABool>("polaronBoundCascade",
+       "e-polaron bound to a trapped hole (E_kin + U_pair < 0, tidal guard) recombines at once");
+  boundCascadeCmd->SetParameterName("enable",true,false);
+  boundCascadeCmd->SetDefaultValue(true);
+
   // Commands for Emp Lindhard model
   EmpEDepKCmd = CreateCommand<G4UIcmdWithABool>("/g4cmp/NIELPartition/Empirical/EDepK",
       "Enable or disable energy-dependent k parameter for Emp Lindhard model.");
@@ -321,6 +327,7 @@ G4CMPConfigMessenger::~G4CMPConfigMessenger() {
   delete loToPhononCmd; loToPhononCmd=0;
   delete coulombCutCmd; coulombCutCmd=0;
   delete polMaxTimeCmd; polMaxTimeCmd=0;
+  delete boundCascadeCmd; boundCascadeCmd=0;
   delete ehCloudCmd; ehCloudCmd=0;
   delete lukeFileCmd; lukeFileCmd=0;
   delete ivRateModelCmd; ivRateModelCmd=0;
@@ -415,6 +422,7 @@ void G4CMPConfigMessenger::SetNewValue(G4UIcommand* cmd, G4String value) {
     theManager->SetCoulombCutoff(coulombCutCmd->GetNewDoubleValue(value));
   if (cmd == polMaxTimeCmd)
     theManager->SetPolaronMaxTime(polMaxTimeCmd->GetNewDoubleValue(value));
+  if (cmd == boundCascadeCmd) theManager->PolaronBoundCascade(StoB(value));
   if (cmd == ivRateModelCmd) theManager->SetIVRateModel(value);
   if (cmd == nielPartitionCmd) theManager->SetNIELPartition(value);
   if (cmd == ehCloudCmd) theManager->CreateChargeCloud(StoB(value));

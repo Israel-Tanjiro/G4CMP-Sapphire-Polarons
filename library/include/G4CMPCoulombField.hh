@@ -35,6 +35,7 @@
 /// least 10 um; all charges if T = 0.
 //
 // 20261202  I. Hernandez -- New class (trapped-charge Coulomb field).
+// 20261204  I. Hernandez -- ChargeField, ChargePotential public (bound test).
 
 #ifndef G4CMPCoulombField_hh
 #define G4CMPCoulombField_hh 1
@@ -81,10 +82,13 @@ public:
   // rho = sqrt(eps r.eps^-1.r) for a separation r (global frame)
   G4double Rho(const G4ThreeVector& rGlobal) const;
 
-private:
-  // Field (and potential) of one charge at separation r (global frame)
+  // Field (and potential) of one charge q at separation r (global frame),
+  // cutoff-shifted as above (public for the bound-pair test of
+  // G4CMPPolaronRecombination)
   G4ThreeVector ChargeField(G4double q, const G4ThreeVector& rGlobal) const;
   G4double ChargePotential(G4double q, const G4ThreeVector& rGlobal) const;
+
+private:
   G4ThreeVector ToLattice(const G4ThreeVector& vGlobal) const;
   G4ThreeVector ToGlobal(const G4ThreeVector& vLattice) const;
   G4double Metric(const G4ThreeVector& rLat) const;	// r.eps^-1.r

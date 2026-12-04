@@ -23,10 +23,22 @@
 //      passes through zero, where Geant4's path-length integration is
 //      singular: 0.075 ueV error with the 1% energy step limit.)
 //  C4. Circular orbit at 10 um (KE = k/2r = 7 ueV < Luke threshold), time
-//      limit 200 ns: exactly one bound pair; radius constant along the
-//      orbit; a -e is registered at the last position; KE deposited.
+//      limit 200 ns, bound cascade OFF: exactly one bound pair; radius
+//      constant along the orbit; a -e is registered at the last position;
+//      KE deposited.
+//  C5. Bound start (KE0 50 ueV at 1 um, E_kin + U_pair < 0), Luke off,
+//      bound cascade on: recombines on the first step as a bound cascade
+//      (not a direct capture), at the start point; release = Egap - E_ST +
+//      KE0 + U0; hole entry deactivated.
+//  C6. Same pair plus a second hole 0.5 um from the polaron (its field
+//      ~4x the pair's: tidal guard): no bound cascade on the first step;
+//      time limit 20 ns.
+//  C1 and C2 also check: unbound start (E > 0, Luke off) never cascades;
+//  with Luke on, every event ends in capture, bound cascade or time limit,
+//  and the energy balance holds for captures and bound cascades.
 //
 // 20261202  I. Hernandez
+// 20261204  I. Hernandez -- Bound cascade: C4 with it off, C5, C6; C1, C2.
 
 #include "globals.hh"
 #include "G4Box.hh"
@@ -95,13 +107,16 @@ namespace {
   G4double trapQ = eplus;
   G4ThreeVector startPos, startDir;
   G4double startKE = 0.;
+  G4bool secondHole = false;		// C6: second trapped hole
+  G4ThreeVector secondPos;
 
   // Per-event results
   struct EvtRec {
     G4bool seeded = false;		// Trapped charge registered
     G4double out = 0.;			// Phonons (E*w/w_trk) + deposits
     G4double U0 = 0.;			// Polaron potential energy at start
-    G4int nCapture = 0, nBound = 0, nLuke = 0, nAbsorbed = 0;
+    G4int nCapture = 0, nBound = 0, nCascade = 0, nLuke = 0, nAbsorbed = 0;
+    G4int endStep = 0;			// Step number of the recombination end
     G4double rMin = DBL_MAX, rMax = 0.;	// Distance to the trapped charge
     G4ThreeVector lastPos;
     std::vector<G4CMPTrappedCharge> regEnd;
@@ -191,6 +206,10 @@ public:
     const G4double Rcut = G4CMPCoulombField::ComputeCutoff(
       G4LatticeManager::GetLatticeManager()->GetLattice(xtalPV));
     evts.back().U0 = Upol(trapQ, trk->GetPosition(), Rcut);
+    if (secondHole) {
+      Reg::Instance()->Add(secondPos, eplus, 0., xtalPV);
+      evts.back().U0 += Upol(eplus, trk->GetPosition() - secondPos, Rcut);
+    }
   }
 };
 
@@ -233,9 +252,13 @@ public:
     }
     if (pn == "G4CMPPolaronRecombination" &&
 	step->GetPostStepPoint()->GetKineticEnergy() == 0.) {
-      if (trk->GetLocalTime() >= G4CMPConfigManager::GetPolaronMaxTime())
-	e.nBound++;
+      const G4CMPPolaronRecombination* rp =
+	dynamic_cast<const G4CMPPolaronRecombination*>(p);
+      const auto out = rp ? rp->GetLastOutcome() : G4CMPPolaronRecombination::kNone;
+      if (out == G4CMPPolaronRecombination::kTimeLimit) e.nBound++;
+      else if (out == G4CMPPolaronRecombination::kBoundCascade) e.nCascade++;
       else e.nCapture++;
+      e.endStep = trk->GetCurrentStepNumber();
     }
     if (pn == "Transportation" && step->GetPostStepPoint()->GetKineticEnergy() == 0.)
       e.nAbsorbed++;
@@ -324,6 +347,8 @@ int main(int argc, char* argv[]) {
     const EvtRec& e = evts.back();
     const G4double E0 = Egap - Est + startKE + e.U0;
     expect("C1: one capture", e.nCapture == 1 && proc->GetCounters().nCaptured == 1);
+    expect("C1: unbound start never cascades",
+	   e.nCascade == 0 && proc->GetCounters().nBoundCascade == 0);
     check("C1: released = Egap - E_ST + KE0 + U0 [ueV]",
 	  proc->GetLastRelease()/ueV_, E0/ueV_, 1e-3);
     check("C1: total out = E0 [ueV]", e.out/ueV_, E0/ueV_, 1e-3);
@@ -348,23 +373,25 @@ int main(int argc, char* argv[]) {
   {
     G4int nEnd = 0, nCap = 0, nLuke = 0; G4double maxDev = 0.;
     for (const EvtRec& e: evts) {
-      if (e.nCapture + e.nBound == 1) nEnd++;
+      if (e.nCapture + e.nBound + e.nCascade == 1) nEnd++;
       nLuke += e.nLuke;
       if (verbose>5) G4cout << "EVT nLuke " << e.nLuke << " cap " << e.nCapture
 			    << " dev " << (e.out - (Egap - Est + startKE + e.U0))/ueV_
 			    << " ueV" << G4endl;
-      if (e.nCapture == 1) {
+      if (e.nCapture == 1 || e.nCascade == 1) {
 	nCap++;
 	maxDev = std::max(maxDev,
 			  std::fabs(e.out - (Egap - Est + startKE + e.U0)));
       }
     }
-    expect("C2: every event ends in capture or time limit", nEnd == nC2);
+    expect("C2: every event ends in capture, bound cascade or time limit",
+	   nEnd == nC2);
     expect("C2: Luke phonons emitted on the way in", nLuke > 0);
-    check("C2: Luke + release + deposits = E0 (max over events) [ueV]",
+    check("C2: Luke + release + deposits = E0 (captures and cascades) [ueV]",
 	  maxDev/ueV_, 0., 1e-3);
     if (verbose>1)
-      G4cout << "     C2: " << nCap << "/" << nC2 << " captured, "
+      G4cout << "     C2: " << nCap << "/" << nC2 << " captured ("
+	     << proc->GetCounters().nBoundCascade << " as bound cascade), "
 	     << proc->GetCounters().nTimeLimit << " time limit, "
 	     << double(nLuke)/nC2 << " Luke/event, max drift "
 	     << proc->GetCounters().maxTrackDrift/ueV_ << " ueV" << G4endl;
@@ -402,8 +429,10 @@ int main(int argc, char* argv[]) {
   startPos = G4ThreeVector(0., r0, 0.); startDir = G4ThreeVector(1,0,0);
   const G4double tMax = G4CMPConfigManager::GetPolaronMaxTime();
   G4CMPConfigManager::SetPolaronMaxTime(200.*ns);
+  G4CMPConfigManager::PolaronBoundCascade(false);	// Time-limit path
   evts.clear(); proc->ResetCounters();
   rm->BeamOn(1);
+  G4CMPConfigManager::PolaronBoundCascade(true);
   G4CMPConfigManager::SetPolaronMaxTime(tMax);
   {
     const EvtRec& e = evts.back();
@@ -422,6 +451,50 @@ int main(int argc, char* argv[]) {
 	     << e.rMin/um << ", " << e.rMax/um << "] um, deposit "
 	     << e.out/ueV_ << " ueV, drift "
 	     << proc->GetCounters().maxTrackDrift/ueV_ << " ueV" << G4endl;
+  }
+
+  // C5: bound start, Luke off: bound cascade on the first step
+  luke(false);
+  trapQ = eplus;
+  startKE = 50.*ueV_;
+  startPos = G4ThreeVector(0., 1.*um, 0.); startDir = G4ThreeVector(1,0,0);
+  evts.clear(); proc->ResetCounters();
+  rm->BeamOn(1);
+  {
+    const EvtRec& e = evts.back();
+    const G4double E0 = Egap - Est + startKE + e.U0;
+    expect("C5: start is bound (KE0 + U0 < 0)", startKE + e.U0 < 0.);
+    expect("C5: one bound cascade, no direct capture",
+	   e.nCascade == 1 && e.nCapture == 0 &&
+	   proc->GetCounters().nBoundCascade == 1);
+    expect("C5: on the first step, at the start point",
+	   e.endStep == 1 && (e.lastPos - startPos).mag() == 0.);
+    check("C5: released = Egap - E_ST + KE0 + U0 [ueV]",
+	  proc->GetLastRelease()/ueV_, E0/ueV_, 1e-3);
+    check("C5: total out = E0 [ueV]", e.out/ueV_, E0/ueV_, 1e-3);
+    expect("C5: hole entry deactivated",
+	   e.regEnd.size() == 1 && !e.regEnd[0].active);
+    if (verbose>1)
+      G4cout << "     C5: KE0 " << startKE/ueV_ << " ueV, U0 " << e.U0/ueV_
+	     << " ueV, release " << proc->GetLastRelease()/eV << " eV" << G4endl;
+  }
+
+  // C6: second hole 0.5 um away (tidal guard): no cascade on the first step
+  secondHole = true;
+  secondPos = G4ThreeVector(0., 1.5*um, 0.);
+  G4CMPConfigManager::SetPolaronMaxTime(20.*ns);
+  evts.clear(); proc->ResetCounters();
+  rm->BeamOn(1);
+  G4CMPConfigManager::SetPolaronMaxTime(tMax);
+  secondHole = false;
+  {
+    const EvtRec& e = evts.back();
+    expect("C6: no bound cascade on the first step (tidal guard)",
+	   !(e.nCascade == 1 && e.endStep == 1));
+    if (verbose>1)
+      G4cout << "     C6: end at step " << e.endStep << ": capture "
+	     << e.nCapture << ", cascade " << e.nCascade << ", time limit "
+	     << e.nBound << G4endl;
   }
 
   delete rm;

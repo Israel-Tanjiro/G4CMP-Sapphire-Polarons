@@ -24,6 +24,8 @@
 #include <map>
 
 class G4LogicalVolume;
+class G4CMPPolaronRecombination;
+class G4ParticleDefinition;
 
 class SapphireActionInitialization : public G4VUserActionInitialization {
 public:
@@ -43,6 +45,7 @@ struct SapphireTrackRec {
   G4String lastProc = "none";
   G4bool timeLimited = false;
   G4double tLocal = 0.;		// Track local time at the end
+  G4int recOutcome = 0;		// G4CMPPolaronRecombination::Outcome at the end
 };
 
 class SapphireRecorder {
@@ -64,6 +67,7 @@ private:
   void Open();
   G4String Fate(const SapphireTrackRec& r) const;
   G4double PolaronTotalEnergy(const G4Step* step) const;
+  static G4CMPPolaronRecombination* Recombination(const G4ParticleDefinition* pd);
 
   std::ofstream steps, tracks, events;
   G4String openPrefix;
@@ -72,7 +76,7 @@ private:
 
   // Event totals (charge units of e, weighted)
   G4int nE = 0, nH = 0, nEpol = 0, nHpol = 0, nTrapE = 0, nTrapH = 0, nRecomb = 0,
-    nBound = 0;
+    nBound = 0, nCascade = 0;
   double cpu0 = 0.;			// std::clock() at the start of the event
   G4double qTop = 0., qBot = 0., qWall = 0., evPromptPh = 0.;
 

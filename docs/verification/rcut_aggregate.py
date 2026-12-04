@@ -2,6 +2,8 @@
 """Aggregate the R_cut runs (rcut_run.sh) into data/Rcut_<SOURCE>.csv.
 
 Usage: python3 rcut_aggregate.py A [C ...]
+       RCUT_DIR=bcascade python3 rcut_aggregate.py A C   (other run folder;
+       writes data/<RCUT_DIR>_<SOURCE>.csv instead of data/Rcut_<SOURCE>.csv)
 Reads data/rcut/<SOURCE>_<RCUT>um_{tracks,events}.csv (examples/sapphire)
 and writes one row per (event, R_cut):
   n_pairs            electrons created (= holes) in the event
@@ -13,15 +15,18 @@ and writes one row per (event, R_cut):
 Fates: see examples/sapphire/src/SapphireActions.cc (boundPair = e-polaron
 reached /g4cmp/polaronMaxTime, 1 us here; timeLimit = /sapphire/maxTime).
 """
+import os
 import sys
 import re
 import numpy as np
 import vstyle as vs
 
-FATES = ("recombined", "top", "bottom", "wall", "boundPair", "timeLimit")
+FATES = ("recombined", "top", "bottom", "wall", "boundPair", "timeLimit",
+         "bound_cascade")
 
 for src in sys.argv[1:]:
-    files = sorted(vs.DATA.glob(f"rcut/{src}_*um_events.csv"))
+    sub = os.environ.get("RCUT_DIR", "rcut")
+    files = sorted(vs.DATA.glob(f"{sub}/{src}_*um_events.csv"))
     rows, meta0 = [], None
     for fe in files:
         rc = float(re.search(rf"{src}_([0-9.]+)um_events", fe.name).group(1))
@@ -29,8 +34,8 @@ for src in sys.argv[1:]:
         if not log.exists() or "run summary" not in log.read_text():
             print(f"skip {fe.name}: run not finished")
             continue
-        ev, meta = vs.read(f"rcut/{fe.name}")
-        tr, _ = vs.read(f"rcut/{fe.name.replace('_events', '_tracks')}")
+        ev, meta = vs.read(f"{sub}/{fe.name}")
+        tr, _ = vs.read(f"{sub}/{fe.name.replace('_events', '_tracks')}")
         meta0 = meta0 or meta
         ev, tr = np.atleast_1d(ev), np.atleast_1d(tr)
         for e in ev:
@@ -55,7 +60,7 @@ for src in sys.argv[1:]:
                          np.mean(dre) if dre else np.nan,
                          np.mean(drh) if drh else np.nan, float(e["cpu_s"])))
     rows.sort(key=lambda r: (r[1], r[0]))
-    out = vs.DATA / f"Rcut_{src}.csv"
+    out = vs.DATA / (f"Rcut_{src}.csv" if sub == "rcut" else f"{sub}_{src}.csv")
     with open(out, "w") as f:
         f.write(f"# Rcut_{src}: R_cut convergence, source {src} (docs/NEXT.md, night 2026-12-04);"
                 f" one row per (event, R_cut); counts are electron-polaron fates\n")

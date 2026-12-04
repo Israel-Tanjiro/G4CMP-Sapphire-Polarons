@@ -8,6 +8,7 @@
 ///        bound-pair time limit.
 //
 // 20261202  I. Hernandez -- New process (recombination at trapped holes).
+// 20261204  I. Hernandez -- Bound cascade (E_rel + U_pair < 0, tidal guard).
 
 #include "G4CMPPolaronRecombination.hh"
 #include "G4CMPConfigManager.hh"
@@ -41,7 +42,7 @@ G4CMPPolaronRecombination::G4CMPPolaronRecombination(const G4String& name)
     field(new G4CMPCoulombField(new G4UniformElectricField(G4ThreeVector()))),
     fieldVolume(nullptr), partitioner(new G4CMPEnergyPartition),
     trackDrift(0.), lastEU(0.), haveLastEU(false), lastRelease(0.),
-    lastU(0.), lastStepNo(-1) {
+    lastU(0.), lastStepNo(-1), lastOutcome(kNone), pendingBound(-1) {
   partitioner->UseDownsampling(false);		// Apply preset scaling factors
 }
 
@@ -69,6 +70,8 @@ void G4CMPPolaronRecombination::StartTracking(G4Track* track) {
   trackDrift = 0.;
   haveLastEU = false;
   lastStepNo = -1;
+  lastOutcome = kNone;
+  pendingBound = -1;
 }
 
 void G4CMPPolaronRecombination::EndTracking() {
@@ -170,6 +173,7 @@ G4double G4CMPPolaronRecombination::
 PostStepGetPhysicalInteractionLength(const G4Track& track, G4double,
 				     G4ForceCondition* condition) {
   *condition = NotForced;
+  pendingBound = -1;
 
   const G4LatticePhysical* lat =
     G4LatticeManager::GetLatticeManager()->GetLattice(track.GetVolume());
@@ -193,6 +197,7 @@ PostStepGetPhysicalInteractionLength(const G4Track& track, G4double,
   if (nearBuf.empty()) return DBL_MAX;
 
   G4double rAny = DBL_MAX, rhoHole = DBL_MAX, toCapture = DBL_MAX;
+  G4int iHole = -1;
   for (size_t i: nearBuf) {
     const G4CMPTrappedCharge& q = reg->Get(i);
     const G4ThreeVector dr = pos - q.position;
@@ -201,6 +206,7 @@ PostStepGetPhysicalInteractionLength(const G4Track& track, G4double,
     rAny = std::min(rAny, dr.mag());
     if (q.charge > 0. && rho < rhoHole) {
       rhoHole = rho;
+      iHole = i;
       toCapture = field->DistanceToCapture(dr);
     }
   }
@@ -208,6 +214,13 @@ PostStepGetPhysicalInteractionLength(const G4Track& track, G4double,
 
   // On the capture surface (to 1e-6): capture now
   if (rCap > 0. && rhoHole <= rCap*(1.+CaptureTolerance)) return 0.;
+
+  // Bound to the nearest hole (and not disturbed by the others): recombine
+  if (iHole >= 0 && G4CMPConfigManager::PolaronBoundCascade() &&
+      IsBoundPair(track.GetKineticEnergy(), pos, iHole)) {
+    pendingBound = iHole;
+    return 0.;
+  }
 
   // Near charges at most 0.1 of the distance; do not step past the r_cap
   // surface by more than 0.01 r_cap (floor against grazing approaches)
@@ -240,6 +253,13 @@ G4CMPPolaronRecombination::PostStepDoIt(const G4Track& aTrack, const G4Step&) {
     return &aParticleChange;
   }
 
+  if (pendingBound >= 0) {			// Bound test from the step limit
+    const G4int ihole = pendingBound;
+    pendingBound = -1;
+    Capture(aTrack, ihole, kBoundCascade);
+    return &aParticleChange;
+  }
+
   ConfigureField(aTrack);
   const G4double rCap = field->GetCaptureRadius();
   G4double rho = DBL_MAX, r = DBL_MAX;
@@ -251,7 +271,25 @@ G4CMPPolaronRecombination::PostStepDoIt(const G4Track& aTrack, const G4Step&) {
   return &aParticleChange;
 }
 
-void G4CMPPolaronRecombination::Capture(const G4Track& aTrack, G4int index) {
+// Bound test: E_rel + U_pair < 0 with the hole static (E_rel = E_kin), and
+// the field of all other registry charges below 0.1 of the pair's own field
+
+G4bool G4CMPPolaronRecombination::IsBoundPair(G4double Ekin,
+					      const G4ThreeVector& gpos,
+					      size_t holeIndex) const {
+  const G4CMPTrappedCharge& h =
+    G4CMPTrappedChargeRegistry::Instance()->Get(holeIndex);
+  const G4ThreeVector dr = gpos - h.position;
+  const G4double Upair = -eplus*field->ChargePotential(h.charge, dr);
+  if (Ekin + Upair >= 0.) return false;
+
+  const G4ThreeVector Epair = field->ChargeField(h.charge, dr);
+  const G4ThreeVector Eothers = field->GetTrappedChargeField(gpos) - Epair;
+  return Eothers.mag() < 0.1*Epair.mag();
+}
+
+void G4CMPPolaronRecombination::Capture(const G4Track& aTrack, G4int index,
+					Outcome outcome) {
   const G4double Ekin = aTrack.GetKineticEnergy();
   const G4double Egap = theLattice->GetBandGapEnergy();
   const G4double Est = theLattice->GetHoleSelfTrapEnergy();
@@ -261,11 +299,15 @@ void G4CMPPolaronRecombination::Capture(const G4Track& aTrack, G4int index) {
 
   lastU = U;
   lastRelease = Erel;
-  counts.nCaptured++;
+  lastOutcome = outcome;
+  if (outcome == kBoundCascade) counts.nBoundCascade++;
+  else counts.nCaptured++;
   counts.sumRelease += Erel;
 
   if (verboseLevel > 1) {
-    G4cout << GetProcessName() << ": capture, Egap " << Egap/eV << " - E_ST "
+    G4cout << GetProcessName()
+	   << (outcome == kBoundCascade ? ": bound cascade" : ": capture")
+	   << ", Egap " << Egap/eV << " - E_ST "
 	   << Est/eV << " + U " << U/eV << " + Ekin " << Ekin/eV << " = "
 	   << Erel/eV << " eV" << G4endl;
   }
@@ -300,6 +342,7 @@ void G4CMPPolaronRecombination::Capture(const G4Track& aTrack, G4int index) {
 void G4CMPPolaronRecombination::BoundPair(const G4Track& aTrack) {
   const G4double Ekin = aTrack.GetKineticEnergy();
   counts.nTimeLimit++;
+  lastOutcome = kTimeLimit;
 
   if (verboseLevel > 0) {
     G4cout << GetProcessName() << ": e-polaron older than "

@@ -38,11 +38,27 @@
 /// deposited locally (NIEL) and the polaron is registered as a trapped -e
 /// at its last position.
 ///
+/// Bound cascade (/g4cmp/polaronBoundCascade, default on): for the nearest
+/// hole (in rho), with E_rel the polaron's kinetic energy relative to the
+/// static self-trapped hole and U_pair its potential energy in that hole's
+/// field (anisotropic, cutoff-shifted), the pair is declared bound when
+///   E_rel + U_pair < 0   and   |E_others| < 0.1 |E_pair|
+/// at the polaron (E_others = field of all other registry charges: tidal
+/// guard; the applied field is not included).  At 20 mK the polaron cannot
+/// gain energy (no phonon absorption), so a bound pair can only cascade down
+/// and recombine.  It recombines at once at the polaron position, with the
+/// same release as a capture (U over all registry charges), outcome
+/// BoundCascade.  Registry charges are static (self-trapped or trapped
+/// holes), so the mobile-hole (reduced-mass, centre-of-mass) variant does
+/// not arise here.
+///
 /// Energy drift: on steps limited by transport only, |d(E_kin + U)| is
 /// accumulated per track (thread-local counters below; verbose > 0 prints
 /// it at the end of each polaron track).
 //
 // 20261202  I. Hernandez -- New process (recombination at trapped holes).
+// 20261204  I. Hernandez -- Bound cascade (bound test with tidal guard);
+//		outcome of the last end (GetLastOutcome).
 
 #ifndef G4CMPPolaronRecombination_hh
 #define G4CMPPolaronRecombination_hh 1
@@ -84,13 +100,22 @@ public:
 
   // Thread-local counters (this process instance)
   struct Counters {
-    G4long nCaptured = 0, nTimeLimit = 0, nTracks = 0;
+    G4long nCaptured = 0, nTimeLimit = 0, nTracks = 0, nBoundCascade = 0;
     G4double sumDrift = 0.;		// Sum over tracks of sum |dE| per step
     G4double maxTrackDrift = 0.;	// Max over tracks
     G4double sumRelease = 0.;		// Total recombination energy released
   };
   const Counters& GetCounters() const { return counts; }
   void ResetCounters() { counts = Counters(); }
+
+  // How this process last ended a track (reset when a track starts)
+  enum Outcome { kNone = 0, kCapture, kBoundCascade, kTimeLimit };
+  Outcome GetLastOutcome() const { return lastOutcome; }
+
+  // Bound test at a global point for the nearest hole index (registry);
+  // returns true if E_kin + U_pair < 0 and the tidal guard holds
+  G4bool IsBoundPair(G4double Ekin, const G4ThreeVector& gpos,
+		     size_t holeIndex) const;
 
   // Energy terms of the last capture (for tests)
   G4double GetLastRelease() const { return lastRelease; }
@@ -103,7 +128,8 @@ protected:
   G4int NearestHole(const G4ThreeVector& gpos, const G4VPhysicalVolume* vol,
 		    G4double& rho, G4double& rmin) const;
 
-  void Capture(const G4Track& aTrack, G4int index);
+  void Capture(const G4Track& aTrack, G4int index,
+	       Outcome outcome = kCapture);
   void BoundPair(const G4Track& aTrack);
   void UpdateDrift(const G4Track& track);
 
@@ -121,6 +147,8 @@ private:
   G4bool haveLastEU;
   G4double lastRelease, lastU;
   G4int lastStepNo;			// Step already counted for drift
+  Outcome lastOutcome;
+  G4int pendingBound;			// Hole index from the step limit
 
   G4CMPPolaronRecombination(G4CMPPolaronRecombination&);
   G4CMPPolaronRecombination& operator=(const G4CMPPolaronRecombination&);

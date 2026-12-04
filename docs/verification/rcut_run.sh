@@ -6,9 +6,10 @@
 # identically and only the Coulomb range differs.  Writes
 # docs/verification/data/rcut/<SOURCE>_<RCUT>um_{tracks,events}.csv.
 # Needs: SAPPHIRE_EXE (g4cmpSapphire), G4CMP_COMMIT, Geant4 and G4CMP env.
+# RCUT_DIR (optional, default rcut): output folder under data/.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
-out=$here/data/rcut
+out=$here/data/${RCUT_DIR:-rcut}
 src=$1; n=$2; shift 2
 case $src in
   A) E="1 keV"; pos="0 0 0 um";   seed=101 ;;
