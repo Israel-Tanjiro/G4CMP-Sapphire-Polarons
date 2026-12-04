@@ -40,17 +40,17 @@ branch polaron-impurity-trapping.
 | ε⊥, ε∥ | 9.2725, 11.3486 | – | Krupka et al. (as above) | measured (to check) |
 | Capture radius a* = ε a₀ m₀/m* | 1.8 | nm | hydrogenic estimate | estimated |
 | Electron polaron mass | 0.300 (range 0.29–0.32) | m₀ | 0.25(1+α_eff/6), Heinz et al. | fitted/estimated |
-| Hole self-trapping energy E_ST | 0.77 (code value, uncited) | eV | see below | placeholder |
+| Hole self-trapping energy E_ST | 0.38 (low variant 0.13; 0.77 uncited before 2026-12-04) | eV | Dicks & Shluger 2017, see below | DFT |
 | LO modes (energy, α_s, polarization) | 109.0/1.025 ∥, 63.3/0.140 ∥, 112.0/1.145 ⊥, 78.1/0.006 ⊥, 59.7/0.068 ⊥, 48.0/0.017 ⊥ | meV, – | Heinz et al., PRL 90, 247401, Table I, α scaled by √0.25 | fitted (from IR data) |
 
 ### Hole self-trapping energy E_ST (literature range)
 
-The code still uses 0.77 eV (no citation). It sets only the energy released
-when a hole self-traps and the recombination release E_gap − E_ST + U + E_kin;
-it does not change transport. The value was **not** changed in this branch:
-changing it alters the energy partition (and random numbers) and so the
-pure-crystal results, which must stay bit-identical. Proposed in
-DECISIONS.md.
+Since the commit after the λ scan (2026-12-04) the code uses 0.38 eV
+(Dicks & Shluger); before, 0.77 eV (no citation). E_ST sets only the energy
+released when a hole self-traps and the recombination release
+E_gap − E_ST + U + E_kin; it does not change charge positions. The change
+intentionally breaks bit-identity of the pure-crystal results (energy
+partition and random-number sequence). Low variant: 0.13 eV.
 
 | Value | Method | Reference | Status |
 |---|---|---|---|

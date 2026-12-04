@@ -54,9 +54,14 @@ captureRadius 1.8 nm
 # Electron (large) polaron mass: 0.25 (1 + alpha_eff/6) = 0.300 m0, Heinz et
 # al., PRL 90, 247401.  Systematic range 0.29-0.32: edit this value.
 polaronMass_e 0.300	# per m(electron)
-# Hole small-polaron self-trapping energy, released (as phonons) when the
-# hole self-traps at creation.  CITATION NEEDED.
-holeSelfTrap 0.77 eV
+# Hole small-polaron self-trapping energy E_ST, released (as phonons) when
+# the hole self-traps at creation; also enters the recombination release
+# E_gap - E_ST + U + E_kin.  It changes only energy releases, not charge
+# positions.  0.38 eV: Dicks & Shluger, J. Phys.: Condens. Matter 29, 314005
+# (2017), doi:10.1088/1361-648X/aa7767 (DFT, hole on one O ion in alpha-Al2O3).
+# Low variant 0.13 eV (HSE06, Varley et al.; not checked).  Was 0.77 eV
+# (uncited) before 20261204.  See docs/PARAMETERS.md.
+holeSelfTrap 0.38 eV
 # Polar LO modes for Froehlich scattering: energy, alpha_s, polarization vs c.
 # Energies in eV: Geant4 10.7 has no 'meV' unit (109.0, 63.3 | 112.0, 78.1,
 # 59.7, 48.0 meV).
