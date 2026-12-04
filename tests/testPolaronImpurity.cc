@@ -18,7 +18,9 @@
 //     surface, energy unchanged.
 //  3. lambda_imp = 500 um:
 //     a. mean distance to the first scattering = lambda (4 sigma), and the
-//        mean free segment between scatterings = lambda (4 sigma);
+//        maximum-likelihood mean free path, total path length / number of
+//        scatterings (exponential censored at the surface), = lambda
+//        (4 sigma, sigma = lambda/sqrt(n));
 //     b. E_kin and |p| unchanged at every scattering (1e-12 relative);
 //     c. new directions isotropic: <cos theta_z> = 0, <cos^2> = 1/3,
 //        <dir_pre . dir_post> = 0 (each 4 sigma).
@@ -273,19 +275,16 @@ void checkOff(G4int nEvt, G4double E0) {
 void checkScatter(G4int nEvt, G4double lambda) {
   std::map<G4int,G4double> firstPath;
   std::map<G4int,G4bool> gotFirst;
-  G4double seg = 0., sumSeg = 0.;
-  G4int nSeg = 0, nImp = 0, nBadE = 0, nBadP = 0, lastEvt = -1;
+  G4double sumPath = 0.;		// All path, including censored flights
+  G4int nImp = 0, nBadE = 0, nBadP = 0;
   G4double sz = 0., sz2 = 0., sdot = 0.;
   for (const Rec& r: steps) {
     if (r.trackID != 1) continue;
-    if (r.eventID != lastEvt) { seg = 0.; lastEvt = r.eventID; }
-    seg += r.length;
+    sumPath += r.length;
     if (!gotFirst[r.eventID]) firstPath[r.eventID] += r.length;
     if (r.proc != procName) continue;
     nImp++;
-    if (!gotFirst[r.eventID]) gotFirst[r.eventID] = true;
-    else { sumSeg += seg; nSeg++; }		// Complete segments only
-    seg = 0.;
+    gotFirst[r.eventID] = true;
     if (std::fabs(r.postE - r.preE) > 1e-12*r.preE) nBadE++;
     if (std::fabs(r.postP - r.preP) > 1e-12*r.preP) nBadP++;
     sz += r.postDir.z(); sz2 += r.postDir.z()*r.postDir.z();
@@ -295,13 +294,16 @@ void checkScatter(G4int nEvt, G4double lambda) {
   G4double sumF = 0.; G4int nF = 0;
   for (auto& kv: firstPath) if (gotFirst[kv.first]) { sumF += kv.second; nF++; }
   const G4double meanF = nF>0 ? sumF/nF : 0.;
-  const G4double meanS = nSeg>0 ? sumSeg/nSeg : 0.;
+  // MLE for an exponential censored at the surface: total exposure / events.
+  // (The mean of complete segments alone is biased short: long flights are
+  // the ones cut off by the surface.)
+  const G4double mle = nImp>0 ? sumPath/nImp : 0.;
 
   expect("3: every event scatters", nF == nEvt);
   check("3a: mean distance to first scattering / lambda", meanF/lambda, 1.,
 	4./std::sqrt(std::max(nF,1)));
-  check("3a: mean free segment / lambda", meanS/lambda, 1.,
-	4./std::sqrt(std::max(nSeg,1)));
+  check("3a: MLE mean free path (path / scatterings) / lambda", mle/lambda, 1.,
+	4./std::sqrt(std::max(nImp,1)));
   expect("3b: E_kin unchanged at every scattering", nBadE == 0);
   expect("3b: |p| unchanged at every scattering", nBadP == 0);
   const G4double n = std::max(nImp,1);
@@ -311,8 +313,8 @@ void checkScatter(G4int nEvt, G4double lambda) {
 
   if (verbose>1) {
     G4cout << "     lambda " << lambda/um << " um: first path " << meanF/um
-	   << " um (" << nF << "), segment " << meanS/um << " um (" << nSeg
-	   << "), " << nImp << " scatterings" << G4endl;
+	   << " um (" << nF << "), MLE " << mle/um << " um, " << nImp
+	   << " scatterings" << G4endl;
   }
 }
 

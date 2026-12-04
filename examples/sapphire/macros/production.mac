@@ -1,0 +1,49 @@
+# production.mac -- recommended settings for physics runs with the sapphire
+# example (DECISIONS 2026-12-04, impurity-scan conclusions).  1 keV hit at
+# the centre, 0 V/cm, all charge pairs.
+#   ./g4cmpSapphire macros/production.mac
+#
+# Impurity mean free path lambda_imp (/sapphire/polaronImpurityMFP).  Use a
+# finite value for realistic runs.  In the pure crystal (no value set) ~1.7 %
+# of electron polarons stay bound to the hole cloud for good (fate
+# cloud_bound): an artefact of the idealization (angular momentum conserved
+# without scattering; only LA Luke emission, threshold 107 ueV).
+# lambda_imp is the dominant unknown transport parameter (recombination
+# 0.376 -> 0.532 and electron displacement 606 -> 195 um from inf to 10 um);
+# it is to be constrained by the charge-jump comparison.  Bound:
+# lambda_imp >~ 0.1 um (low-T mobility).
+#
+# Time limits (/g4cmp/polaronMaxTime; /sapphire/maxTime slightly longer).
+# Rule: t_max >= a few x L^2/D, with L the distance to the nearest electrode
+# and D = v lambda_imp / 3.  For L = 250 um (centre of the 0.5 mm slab) and
+# v = 9.1 km/s (70 ueV, m_pol 0.300): L^2/D = 0.21 us (100 um), 2.1 us
+# (10 um), 21 us (1 um).  The cloud-bound fall-in sets a floor of ~10 us
+# (scan: < 0.5 % left at 10 us for lambda_imp 0.1-1 mm).
+#   lambda_imp >= 100 um, and the pure crystal:  10 us  (pure crystal:
+#                                    report cloud_bound as such)
+#   lambda_imp <~ 10 um:                        100 us
+/control/verbose 1
+/run/verbose 0
+/random/setSeeds 20261204 1
+/sapphire/output/prefix production
+/sapphire/output/steps false
+/sapphire/maxTime 11 us
+/run/initialize
+
+/g4cmp/coulombCutoff 20000 um
+/g4cmp/polaronMaxTime 10 us
+/sapphire/polaronImpurityMFP 100 um
+/sapphire/gunMode hit
+/sapphire/hitEnergy 1 keV
+/sapphire/hitSigma 1 um
+/gun/position 0 0 0 um
+/sapphire/fieldVcm 0 0 0
+/sapphire/output/tag lam100um_10us
+/run/beamOn 40
+
+# lambda_imp = 10 um: 100 us limit
+/sapphire/maxTime 110 us
+/g4cmp/polaronMaxTime 100 us
+/sapphire/polaronImpurityMFP 10 um
+/sapphire/output/tag lam10um_100us
+/run/beamOn 40

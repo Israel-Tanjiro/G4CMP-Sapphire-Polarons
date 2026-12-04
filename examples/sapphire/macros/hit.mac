@@ -5,6 +5,9 @@
 #   python3 plots/plot_chain.py hit
 # Note: electron polarons that stay near the hole cloud orbit it (Coulomb),
 # with small steps; larger energies (more holes) run much longer.
+# This is a short demonstration (100 ns, pure crystal).  For physics runs
+# use macros/production.mac: finite impurity mean free path and 10-100 us
+# time limits (DECISIONS 2026-12-04).
 /control/verbose 1
 /run/verbose 0
 /random/setSeeds 20261203 3

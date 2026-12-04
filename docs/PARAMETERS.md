@@ -71,10 +71,22 @@ tensor) is the existing alternative.
 | Coulomb cutoff (`/g4cmp/coulombCutoff`) | -1 → 3 r_c(T) (code); all pairs decided for single hits | µm | R_cut test 2026-12-04: minimum ≥ 4 r_c(T) (~330 µm at 20 mK) for multi-hit runs | user (decision recorded; code default not yet changed) |
 | Bound-pair time limit (`/g4cmp/polaronMaxTime`) | 1 ms (code), 1 µs in the scans | – | numerical | user |
 | Bound cascade (`/g4cmp/polaronBoundCascade`) | true | – | DECISIONS 2026-12-04 | model switch |
-| Impurity mean free path λ_imp (`/sapphire/polaronImpurityMFP`, `$G4CMP_POLARON_IMPURITY_MFP`) | off (∞) | µm | user parameter, unconstrained except λ_imp ≳ 0.1 µm (low-T mobility > 10⁴ cm²/Vs, Shan/Heinz; estimate) | user |
+| Impurity mean free path λ_imp (`/sapphire/polaronImpurityMFP`, `$G4CMP_POLARON_IMPURITY_MFP`) | off (∞); finite recommended | µm | user parameter, unconstrained except λ_imp ≳ 0.1 µm (low-T mobility > 10⁴ cm²/Vs, Shan/Heinz; estimate). Dominant unknown transport parameter, to be constrained by the charge-jump comparison (see note below) | user |
 | Polaron trapping length (`/sapphire/polaronTrappingMFP`, `$G4CMP_POLARON_TRAPPING_MFP`) | off (∞) | µm | user parameter, unconstrained | user |
 | Bare e⁻/h⁺ trapping, trap ionization (`/g4cmp/eTrappingMFP`, ...) | off (∞) | mm | upstream; not applied to polarons | user |
 | Carrier time limit (`/sapphire/maxTime`) | 1 | µs | numerical | user |
+
+### Note: λ_imp and the pure crystal
+
+The λ_imp scan (2026-12-04, source A, 1 keV, 0 V/cm, converged time
+limits) gives a recombined fraction of 0.376 (∞), 0.398 (1 mm), 0.402
+(100 µm), 0.532 (10 µm) and an electron displacement of 606 to 195 µm. In
+the pure crystal (λ_imp = ∞) about 1.7 % of electron polarons stay bound to
+the hole cloud for good (`cloud_bound`): an artefact of the idealization
+(angular momentum conserved, LA-only Luke emission; TA emission is Open).
+Realistic runs should use a finite λ_imp. Time limits: 10 µs for
+λ_imp ≥ 100 µm and the pure crystal, 100 µs for λ_imp ≲ 10 µm
+(t_max ≥ a few × L²/D, D = v λ_imp/3); see `examples/sapphire/macros/production.mac`.
 
 ## Derived in the code (not set directly)
 

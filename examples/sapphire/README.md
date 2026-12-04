@@ -87,6 +87,28 @@ and then one column line with units.
 - The header line `# g4cmp ...` gives the impurity and trapping mean free
   paths (-1 = off), `polaronMaxTime`, `coulombCutoff` and `boundCascade`.
 
+## Recommended settings for physics runs
+
+`macros/production.mac` (DECISIONS 2026-12-04):
+
+- **Use a finite impurity mean free path** (`/sapphire/polaronImpurityMFP`).
+  In the pure crystal (not set) about 1.7 % of electron polarons stay bound
+  to the hole cloud for good (fate `cloud_bound`). This is an artefact of
+  the idealization: without scattering the angular momentum about the cloud
+  is conserved, so the orbit never comes close enough to emit, and only LA
+  Luke emission (threshold 107 µeV) is modelled. Any λ_imp ≤ 1 mm removes
+  this population within 10 µs.
+- λ_imp is the dominant unknown transport parameter: from ∞ to 10 µm the
+  recombined fraction goes from 0.376 to 0.532 and the electron displacement
+  from 606 to 195 µm (source A, 1 keV, 0 V/cm). It is to be constrained by
+  the comparison with measured charge jumps; lower bound λ_imp ≳ 0.1 µm
+  (low-temperature mobility).
+- **Time limits** (`/g4cmp/polaronMaxTime`, `/sapphire/maxTime` slightly
+  longer): 10 µs for λ_imp ≥ 100 µm and for the pure crystal (report
+  `cloud_bound` as such); 100 µs for λ_imp ≲ 10 µm. Rule: t_max ≥ a few ×
+  L²/D, with L the distance to the nearest electrode and D = v λ_imp/3;
+  the cloud-bound fall-in adds a floor of about 10 µs.
+
 ## Known limits (2026-12-03)
 
 - **Collected charge, not induced charge.** Collected charge is not the signal
