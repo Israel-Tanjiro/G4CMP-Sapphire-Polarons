@@ -189,7 +189,7 @@ public:
 
     G4LatticeManager* lm = G4LatticeManager::GetLatticeManager();
     G4LatticePhysical* phys =
-      new G4LatticePhysical(lm->LoadLattice(sapphire, "Al2O3"));
+      new G4LatticePhysical(lm->LoadLattice(sapphire, "Al2O3_Heinz"));
     phys->SetTemperature(Temp);
     lm->RegisterLattice(xtalPV, phys);
 

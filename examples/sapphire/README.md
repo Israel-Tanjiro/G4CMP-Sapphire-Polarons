@@ -51,6 +51,7 @@ so that the commit is written into the CSV headers.
 | `isotropic` | false | random direction per gun particle |
 | `trackPhonons` | false | false: phonon energy is counted per carrier, then the phonon is killed |
 | `maxTime` | 1 µs | carriers are killed after this time (fate `time_limit_other`) |
+| `lattice` | Al2O3 | lattice parameter set before `/run/initialize`: `Al2O3` (DFT baseline) or `Al2O3_Heinz` (Heinz et al. systematic); see docs/PARAMETERS.md |
 | `polaronImpurityMFP` | off | e-polaron elastic impurity mean free path (`G4CMPPolaronImpurityScattering`); ≤ 0 or not set: off |
 | `polaronTrappingMFP` | off | e-polaron trapping length (`G4CMPPolaronTrapping`); ≤ 0 or not set: off |
 | `output/prefix`, `output/tag` | sapphire, run | same prefix = append (loops); the tag labels the rows |
