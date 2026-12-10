@@ -71,6 +71,7 @@
 // 20261202  I. Hernandez -- Add electron polaron mass (polaronMass_e).
 // 20261202  I. Hernandez -- Dump loMode in eV (no 'meV' unit in Geant4 10.7).
 // 20261202  I. Hernandez -- Add e-polaron scattering length l0_ep.
+// 20261210  I. Hernandez -- Add acDeformTA_e and l0_epTA (TA Luke for e-polarons).
 // 20261202  I. Hernandez -- Add epsilon_perp/epsilon_par and captureRadius.
 
 #include "G4LatticeLogical.hh"
@@ -106,7 +107,7 @@ G4LatticeLogical::G4LatticeLogical(const G4String& name)
     fIVQuadField(0.), fIVQuadRate(0.), fIVQuadExponent(0.),
     fIVLinExponent(0.), fIVLinRate0(0.), fIVLinRate1(0.),
     fIVModel(G4CMPConfigManager::GetIVRateModel()), fHoleSelfTrap(0.),
-    fElectronPolaronMass(0.), fL0_ep(0.) {
+    fElectronPolaronMass(0.), fL0_ep(0.), fAcDeformTA_e(0.), fL0_epTA(0.) {
   for (G4int i=0; i<G4PhononPolarization::NUM_MODES; i++) {
     for (G4int j=0; j<KVBINS; j++) {
       for (G4int k=0; k<KVBINS; k++) {
@@ -197,6 +198,8 @@ G4LatticeLogical& G4LatticeLogical::operator=(const G4LatticeLogical& rhs) {
   fHoleSelfTrap = rhs.fHoleSelfTrap;
   fElectronPolaronMass = rhs.fElectronPolaronMass;
   fL0_ep = rhs.fL0_ep;
+  fAcDeformTA_e = rhs.fAcDeformTA_e;
+  fL0_epTA = rhs.fL0_epTA;
   
   if (!rhs.fpPhononKin)   fpPhononKin = new G4CMPPhononKinematics(this);
   if (!rhs.fpPhononTable) fpPhononTable = new G4CMPPhononKinTable(fpPhononKin);
@@ -286,6 +289,8 @@ void G4LatticeLogical::Initialize(const G4String& newName) {
   if (fL0_h <= 0.) fL0_h = ComputeL0(fHoleMass, fAcDeform_h);
   if (fL0_ep <= 0. && fElectronPolaronMass > 0.)
     fL0_ep = ComputeL0(fElectronPolaronMass, fAcDeform_e);
+  if (fL0_epTA <= 0. && fElectronPolaronMass > 0.)
+    fL0_epTA = ComputeL0(fElectronPolaronMass, fAcDeformTA_e);
 
   // Check for completeness of charge transport parameters
   CheckLatticeChargeParameters();
@@ -1296,6 +1301,10 @@ void G4LatticeLogical::Dump(std::ostream& os) const {
        << "\t# per m(electron)" << std::endl;
   if (fL0_ep > 0.)
     os << "l0_ep " << fL0_ep/um << " um" << std::endl;
+  if (fAcDeformTA_e > 0.)
+    os << "acDeformTA_e " << fAcDeformTA_e/eV << " eV" << std::endl;
+  if (fL0_epTA > 0.)
+    os << "l0_epTA " << fL0_epTA/um << " um" << std::endl;
 
   if (NumberOfLOModes() > 0) {
     os << "# Polar LO modes (Froehlich): energy, alpha_s, E vs. c-axis"

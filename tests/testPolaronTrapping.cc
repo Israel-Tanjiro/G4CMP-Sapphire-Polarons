@@ -128,7 +128,7 @@ public:
       new G4PVPlacement(0, xB, xtalBL, "XtalB", worldL, false, 0);
 
     G4LatticeManager* lm = G4LatticeManager::GetLatticeManager();
-    G4LatticeLogical* lat = lm->LoadLattice(sapphire, "Al2O3");
+    G4LatticeLogical* lat = lm->LoadLattice(sapphire, "Al2O3_Heinz");
     for (G4VPhysicalVolume* pv: {xtalAP, xtalBP}) {
       G4LatticePhysical* phys = new G4LatticePhysical(lat);
       phys->SetTemperature(20.e-3*kelvin);

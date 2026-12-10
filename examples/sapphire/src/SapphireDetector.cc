@@ -67,7 +67,7 @@ G4VPhysicalVolume* SapphireDetector::Construct() {
 
   // Lattice
   G4LatticeManager* lm = G4LatticeManager::GetLatticeManager();
-  G4LatticeLogical* lat = lm->LoadLattice(sapphire, "Al2O3");
+  G4LatticeLogical* lat = lm->LoadLattice(sapphire, cfg->lattice);
   G4LatticePhysical* phys = new G4LatticePhysical(lat);
   if (cfg->cAxis == "inplane") phys->SetMillerOrientation(1, 0, 0);
   phys->SetTemperature(cfg->temperature);
@@ -76,7 +76,7 @@ G4VPhysicalVolume* SapphireDetector::Construct() {
   phys->RotateToSolid(c);
   G4cout << "SapphireDetector: " << w/mm << " x " << w/mm << " x " << t/mm
 	 << " mm, T = " << cfg->temperature/kelvin << " K, c axis along "
-	 << c << " (" << cfg->cAxis << ")" << G4endl;
+	 << c << " (" << cfg->cAxis << "), lattice " << cfg->lattice << G4endl;
 
   // Surfaces: name, qAbs, qRefl, eMinK, hMinK, pAbs, pRefl, pSpec, pMinK
   G4CMPSurfaceProperty* elSurf =

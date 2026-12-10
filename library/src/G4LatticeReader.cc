@@ -42,6 +42,7 @@
 // 20261201  I. Hernandez -- Add 'loMode <E> <unit> <alpha> par|perp'.
 // 20261202  I. Hernandez -- Add 'holeSelfTrap <E> <unit>', 'polaronMass_e <m/m_e>'.
 // 20261202  I. Hernandez -- Add 'l0_ep' (electron polaron scattering length).
+// 20261210  I. Hernandez -- Add 'acDeformTA_e', 'l0_epTA' (e-polaron TA Luke).
 // 20261202  I. Hernandez -- Add 'epsilon_perp', 'epsilon_par', 'captureRadius'.
 
 #include "G4LatticeReader.hh"
@@ -223,6 +224,8 @@ G4bool G4LatticeReader::ProcessValue(const G4String& name) {
   else if (name == "hscat")         pLattice->SetHoleScatter(fValue*ProcessUnits("Length"));
   else if (name == "l0_h")          pLattice->SetHoleScatter(fValue*ProcessUnits("Length"));
   else if (name == "l0_ep")         pLattice->SetElectronPolaronScatter(fValue*ProcessUnits("Length"));
+  else if (name == "l0_epta")       pLattice->SetElectronPolaronTAScatter(fValue*ProcessUnits("Length"));
+  else if (name == "acdeformta_e")  pLattice->SetElectronPolaronTADeform(fValue*ProcessUnits("Energy"));
   else if (name == "hmass")         pLattice->SetHoleMass(fValue*mElectron);
   else if (name == "acdeform_e") pLattice->SetElectronAcousticDeform(fValue*ProcessUnits("Energy"));
   else if (name == "acdeform_h") pLattice->SetHoleAcousticDeform(fValue*ProcessUnits("Energy"));

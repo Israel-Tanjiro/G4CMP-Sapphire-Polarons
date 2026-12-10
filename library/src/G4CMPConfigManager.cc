@@ -61,6 +61,7 @@
 // 20261202  I. Hernandez -- Add coulombCutoff ($G4CMP_COULOMB_CUTOFF in um).
 // 20261202  I. Hernandez -- Add polaronMaxTime ($G4CMP_POLARON_MAX_TIME in ns).
 // 20261204  I. Hernandez -- Add polaronBoundCascade ($G4CMP_POLARON_BOUND_CASCADE).
+// 20261210  I. Hernandez -- Add polaronTALuke ($G4CMP_POLARON_TA_LUKE), default false.
 // 20261204  I. Hernandez -- Add polaronImpurityMFP ($G4CMP_POLARON_IMPURITY_MFP in um)
 //		and polaronTrappingMFP ($G4CMP_POLARON_TRAPPING_MFP in um).
 
@@ -145,6 +146,7 @@ G4CMPConfigManager::G4CMPConfigManager()
     coulombCutoff(getenv("G4CMP_COULOMB_CUTOFF")?strtod(getenv("G4CMP_COULOMB_CUTOFF"),0)*um:-1.),
     polaronMaxTime(getenv("G4CMP_POLARON_MAX_TIME")?strtod(getenv("G4CMP_POLARON_MAX_TIME"),0)*ns:1.*ms),
     boundCascade(getenv("G4CMP_POLARON_BOUND_CASCADE")?atoi(getenv("G4CMP_POLARON_BOUND_CASCADE")):true),
+    polaronTALuke(getenv("G4CMP_POLARON_TA_LUKE")?atoi(getenv("G4CMP_POLARON_TA_LUKE")):false),
     polaronImpurityMFP(getenv("G4CMP_POLARON_IMPURITY_MFP")?strtod(getenv("G4CMP_POLARON_IMPURITY_MFP"),0)*um:DBL_MAX),
     polaronTrappingMFP(getenv("G4CMP_POLARON_TRAPPING_MFP")?strtod(getenv("G4CMP_POLARON_TRAPPING_MFP"),0)*um:DBL_MAX),
     chargeCloud(getenv("G4CMP_CHARGE_CLOUD")?atoi(getenv("G4CMP_CHARGE_CLOUD")):0),
@@ -198,6 +200,7 @@ G4CMPConfigManager::G4CMPConfigManager(const G4CMPConfigManager& master)
     loToPhonons(master.loToPhonons),
     coulombCutoff(master.coulombCutoff), polaronMaxTime(master.polaronMaxTime),
     boundCascade(master.boundCascade),
+    polaronTALuke(master.polaronTALuke),
     polaronImpurityMFP(master.polaronImpurityMFP),
     polaronTrappingMFP(master.polaronTrappingMFP),
     chargeCloud(master.chargeCloud), 
@@ -304,6 +307,7 @@ void G4CMPConfigManager::printConfig(std::ostream& os) const {
      << "\n/g4cmp/coulombCutoff " << coulombCutoff/um << " um\t\t\t# G4CMP_COULOMB_CUTOFF (<=0: auto)"
      << "\n/g4cmp/polaronMaxTime " << polaronMaxTime/ns << " ns\t\t\t# G4CMP_POLARON_MAX_TIME"
      << "\n/g4cmp/polaronBoundCascade " << boundCascade << "\t\t\t# G4CMP_POLARON_BOUND_CASCADE"
+     << "\n/g4cmp/polaronTALuke " << polaronTALuke << "\t\t\t# G4CMP_POLARON_TA_LUKE"
      << "\n# polaronImpurityMFP " << (polaronImpurityMFP<DBL_MAX ? polaronImpurityMFP/um : -1.) << " um (-1 = none)\t# G4CMP_POLARON_IMPURITY_MFP"
      << "\n# polaronTrappingMFP " << (polaronTrappingMFP<DBL_MAX ? polaronTrappingMFP/um : -1.) << " um (-1 = none)\t# G4CMP_POLARON_TRAPPING_MFP"
      << "\n/g4cmp/createChargeCloud " << chargeCloud << "\t\t\t# G4CMP_CHARGE_CLOUD"

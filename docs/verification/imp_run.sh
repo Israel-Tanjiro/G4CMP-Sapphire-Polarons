@@ -8,6 +8,8 @@
 # Needs: SAPPHIRE_EXE (g4cmpSapphire), G4CMP_COMMIT, Geant4 and G4CMP env.
 # TLIM_US (optional, default 1): /g4cmp/polaronMaxTime in us; /sapphire/maxTime
 # is 1.1 x that.
+# TA_LUKE (optional, 0/1, default 0): /g4cmp/polaronTALuke.
+# LATTICE (optional, default Al2O3): /sapphire/lattice (Al2O3 or Al2O3_Heinz).
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 out=$here/data/${IMP_DIR:-imp}
@@ -20,6 +22,8 @@ case $src in
 esac
 mkdir -p $out
 tlim=${TLIM_US:-1}
+ta=${TA_LUKE:-0}
+lat=${LATTICE:-Al2O3}
 tmax=$(python3 -c "print(1.1*$tlim)")
 for lam in "$@"; do
   tag=${src}_lam${lam}um
@@ -34,9 +38,11 @@ for lam in "$@"; do
 /sapphire/output/steps false
 /sapphire/output/tag $tag
 /sapphire/maxTime $tmax us
+/sapphire/lattice $lat
 /run/initialize
 /g4cmp/coulombCutoff 20000 um
 /g4cmp/polaronMaxTime $tlim us
+/g4cmp/polaronTALuke $([ "$ta" = 1 ] && echo true || echo false)
 $impline
 /sapphire/gunMode hit
 /sapphire/hitEnergy $E

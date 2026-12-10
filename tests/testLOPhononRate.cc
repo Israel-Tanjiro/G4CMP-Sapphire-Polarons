@@ -150,8 +150,8 @@ void testBose() {
 
 void testSapphire() {
   G4LatticeReader reader;
-  G4LatticeLogical* lat = reader.MakeLattice("Al2O3/config.txt");
-  if (!lat) { nfail++; G4cout << "FAIL cannot read Al2O3/config.txt" << G4endl; return; }
+  G4LatticeLogical* lat = reader.MakeLattice("Al2O3_Heinz/config.txt");
+  if (!lat) { nfail++; G4cout << "FAIL cannot read Al2O3_Heinz/config.txt" << G4endl; return; }
 
   expect("six LO modes", lat->NumberOfLOModes() == 6);
 

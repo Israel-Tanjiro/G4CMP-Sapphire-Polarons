@@ -41,6 +41,7 @@
 // 20261201  I. Hernandez -- Add LO mode accessors.
 //              from logical lattice and making them physical lattice members
 // 20261202  I. Hernandez -- Forward GetElectronPolaronScatter().
+// 20261210  I. Hernandez -- Forward e-polaron TA deformation potential and l0.
 // 20261202  I. Hernandez -- Forward epsilon_perp/par, captureRadius.
 
 #ifndef G4LatticePhysical_h
@@ -223,6 +224,8 @@ public:
   G4double GetHoleSelfTrapEnergy() const { return fLattice->GetHoleSelfTrapEnergy(); }
   G4double GetElectronPolaronMass() const { return fLattice->GetElectronPolaronMass(); }
   G4double GetElectronPolaronScatter() const { return fLattice->GetElectronPolaronScatter(); }
+  G4double GetElectronPolaronTADeform() const { return fLattice->GetElectronPolaronTADeform(); }
+  G4double GetElectronPolaronTAScatter() const { return fLattice->GetElectronPolaronTAScatter(); }
 
   // Polar LO modes (Froehlich coupling)
   G4int NumberOfLOModes() const { return fLattice->NumberOfLOModes(); }

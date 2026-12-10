@@ -27,6 +27,7 @@ make_binaries("electron_Epv" "latticeVecs" "luke_dist" "testBlockData"
               "testPolaronLuke" "testTrappedChargeRegistry"
               "testCoulombField" "testPolaronRecombination"
               "testPolaronImpurity" "testPolaronTrapping"
+              "testPolaronTALuke"
               "testHoleTensorTransport" "verifyPolaron")
 
 

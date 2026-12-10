@@ -54,6 +54,8 @@
 //		U, cloud distance and angular momentum; E1 of killed tracks =
 //		kinetic energy at the start of the last step; trapping MFP in
 //		the header.
+// 20261210  I. Hernandez -- TA Luke phonons per track (nTA, ETA_eV, last
+//		columns); lattice and polaronTALuke in the header.
 
 #include "SapphireActions.hh"
 #include "SapphireConfig.hh"
@@ -133,7 +135,9 @@ namespace {
 	<< " polaronMaxTime_ns " << G4CMPConfigManager::GetPolaronMaxTime()/ns
 	<< " coulombCutoff_um " << (G4CMPConfigManager::GetCoulombCutoff() > 0. ?
 				    G4CMPConfigManager::GetCoulombCutoff()/um : -1.)
-	<< " boundCascade " << G4CMPConfigManager::PolaronBoundCascade() << "\n"
+	<< " boundCascade " << G4CMPConfigManager::PolaronBoundCascade()
+	<< " polaronTALuke " << G4CMPConfigManager::PolaronTALuke()
+	<< " lattice " << c->lattice << "\n"
 	<< cols << "\n";
     out.precision(10);
   }
@@ -166,7 +170,7 @@ void SapphireRecorder::Open() {
 	 "tag,event,track,parent,particle,charge_e,weight,x0_um,y0_um,z0_um,"
 	 "t0_ns,E0_eV,x1_um,y1_um,z1_um,t1_ns,E1_eV,path_um,nsteps,nLuke,"
 	 "ELuke_eV,nLO,ELO_eV,Ephonon_other_eV,Edep_eV,last_process,fate,"
-	 "Ex_Vcm,Ey_Vcm,Ez_Vcm,nImp");
+	 "Ex_Vcm,Ey_Vcm,Ez_Vcm,nImp,nTA,ETA_eV");
   kills.open(openPrefix + "_kills.csv");
   header(kills, "kills: one row per e-polaron end (state before the registry"
 	 " changes or E_kin is deposited; r_near_um -1 = no hole in range;"
@@ -276,6 +280,7 @@ void SapphireRecorder::Step(const G4Step* step) {
     const G4String cn = cp ? cp->GetProcessName() : G4String("none");
     if (cn == "G4CMPLukeScattering") { r.eLuke += e; r.nLuke++; }
     else if (cn == "G4CMPLOPhononEmission") { r.eLO += e; r.nLO++; }
+    else if (cn == "G4CMPPolaronTALuke") { r.eTA += e; r.nTA++; }
     else r.ePhOther += e;
   }
 
@@ -409,7 +414,7 @@ void SapphireRecorder::TrackEnd(const G4Track* trk) {
 	 << "," << r.eLuke/eV << "," << r.nLO << "," << r.eLO/eV << ","
 	 << r.ePhOther/eV << "," << r.edep/eV << "," << r.lastProc << ","
 	 << fate << "," << E.x() << "," << E.y() << "," << E.z() << ","
-	 << r.nImp << "\n";
+	 << r.nImp << "," << r.nTA << "," << r.eTA/eV << "\n";
 
   if (r.haveKill) {
     const G4CMPPolaronRecombination::KillInfo& k = r.kill;

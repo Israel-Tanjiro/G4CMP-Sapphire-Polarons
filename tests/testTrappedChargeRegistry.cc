@@ -13,7 +13,7 @@
 //      a non-positive size is rejected (unchanged).
 //  U4. Add() returns consecutive indices; Get() returns what was stored.
 //
-// Full run (10 mm sapphire cube, Al2O3 lattice, 20 mK):
+// Full run (10 mm sapphire cube, Al2O3_Heinz lattice, 20 mK):
 //  R1. h+ at 9 eV: at the end of each event the registry holds exactly one
 //      active entry, charge +e, at the h-polaron's rest position and time,
 //      in the crystal volume.
@@ -204,7 +204,7 @@ public:
 
     G4LatticeManager* lm = G4LatticeManager::GetLatticeManager();
     G4LatticePhysical* phys =
-      new G4LatticePhysical(lm->LoadLattice(sapphire, "Al2O3"));
+      new G4LatticePhysical(lm->LoadLattice(sapphire, "Al2O3_Heinz"));
     phys->SetTemperature(20.e-3*kelvin);
     lm->RegisterLattice(xtalP, phys);
 

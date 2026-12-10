@@ -33,6 +33,8 @@
 // 20261204  I. Hernandez -- Electron polarons get G4CMPPolaronImpurityScattering
 //		and G4CMPPolaronTrapping (both inactive unless their mean free
 //		paths are set).
+// 20261210  I. Hernandez -- Electron polarons get G4CMPPolaronTALuke (off
+//		unless /g4cmp/polaronTALuke and lattice acDeformTA_e).
 
 #include "G4CMPPhysics.hh"
 #include "G4CMPBogoliubovQP.hh"
@@ -47,6 +49,7 @@
 #include "G4CMPLOPhononEmission.hh"
 #include "G4CMPPolaronImpurityScattering.hh"
 #include "G4CMPPolaronTrapping.hh"
+#include "G4CMPPolaronTALuke.hh"
 #include "G4CMPPolaronRecombination.hh"
 #include "G4CMPDriftRecombinationProcess.hh"
 #include "G4CMPDriftTrappingProcess.hh"
@@ -238,6 +241,7 @@ void G4CMPPhysics::ConstructProcess() {
   AddG4CMPProcess(new G4CMPPolaronRecombination, particle);
   AddG4CMPProcess(new G4CMPPolaronImpurityScattering, particle);
   AddG4CMPProcess(new G4CMPPolaronTrapping, particle);
+  AddG4CMPProcess(new G4CMPPolaronTALuke, particle);
   AddG4CMPProcess(driftB, particle);
   AddG4CMPProcess(eLimit, particle);
 
