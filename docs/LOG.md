@@ -264,3 +264,4 @@ One entry per working session or overnight run: date, who, what changed, tests, 
 
 ## 2026-12-11
 - 07:48 Israel: repository renamed/moved to https://github.com/Israel-Tanjiro/G4CMP-Sapphire-Polarons (origin set-url), `git push origin dft-parameters` -> new branch dft-parameters. Pushed head hash not yet recorded here (should contain b873a438, bundle 6).
+- 07:50 Pushed head was b1060ba2 (merge of bundle 5; content 2c52a811); bundle 6 (b873a438, pre-push LOG entry) had not been merged. Bundle 7 = 2c52a811..this commit (pre-push LOG entry + push records), to merge and push.
