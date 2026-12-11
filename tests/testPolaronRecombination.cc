@@ -4,7 +4,7 @@
 // Usage: testPolaronRecombination [-v N] [-n N]
 //
 // Options: -v N	Set verbosity to N: 1 = print failures, 2 = print all
-//          -n N	Events for case C2 (default 20)
+//          -n N	Events for case C2 (default 200)
 //
 // Geometry: 10 mm sapphire cube (c = global z), zero applied field through
 // G4CMPFieldManager.  A trapped charge at the origin is registered when the
@@ -16,7 +16,11 @@
 //      = E0 (energy is conserved in flight); hole entry deactivated; drift.
 //  C2. Same with Luke on (N events): every event ends in capture or the
 //      time limit; Luke phonons + release + deposits = E0 per captured
-//      event.
+//      event; at least one LA phonon over all events.  The polaron crosses
+//      the LA threshold only inside ~5 um, so P(emission) ~ 0.05 per event
+//      (Heinz set, head-on); 200 events give P(none) ~ 3e-5 (20 gave 0.35).
+//      Starting faster (e.g. 2 meV) is not an option: the first emission
+//      happens far out, the deflected polaron stays unbound and escapes.
 //  C3. Trapped -e, impact parameter 0.3 um, Luke off: no capture; the
 //      polaron is repelled and absorbed at the surface with KE0 + U(r0)
 //      (to 1e-3 ueV); -e entry still active.  (Exactly head-on, the momentum
@@ -39,6 +43,7 @@
 //
 // 20261202  I. Hernandez
 // 20261204  I. Hernandez -- Bound cascade: C4 with it off, C5, C6; C1, C2.
+// 20261210  I. Hernandez -- C2 default 200 events (20 left nLuke = 0 ~35%).
 
 #include "globals.hh"
 #include "G4Box.hh"
@@ -309,7 +314,7 @@ void luke(G4bool on) {
 }
 
 int main(int argc, char* argv[]) {
-  G4int nC2 = 20;
+  G4int nC2 = 200;
   for (G4int i=1; i<argc; i++) {
     G4String arg = argv[i];
     if (arg == "-v" && i+1<argc) verbose = atoi(argv[++i]);
