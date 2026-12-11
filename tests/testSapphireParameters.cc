@@ -11,6 +11,8 @@
 // thresholds (gamma - 1) m* c^2 against the values in docs/PARAMETERS.md.
 // Also: the Feynman polaron mass from the DFT set, m*/m = 1 + a/6 + 0.024 a^2,
 // agrees with polaronMass_e to 1e-3.
+// Diagnostic set Al2O3_DFT_m030: identical to Al2O3 except m* = 0.300, with
+// l0_ep and l0_epTA pinned to the Al2O3 values (2e-4); LA threshold 107 ueV.
 //
 // 20261210  I. Hernandez
 
@@ -20,6 +22,7 @@
 #include "G4NistManager.hh"
 #include "G4PhysicalConstants.hh"
 #include "G4SystemOfUnits.hh"
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
@@ -94,6 +97,43 @@ namespace {
       check(t+"Feynman m* = polaronMass_e (rounded to 0.515)", mp/me, feyn/me, x.feynTol);
     }
   }
+
+  // Diagnostic set: Al2O3 with only the polaron mass changed (0.300), the
+  // Luke scattering lengths pinned to the Al2O3 values
+  void testDiagnostic() {
+    G4Material* sapphire =
+      G4NistManager::Instance()->FindOrBuildMaterial("G4_ALUMINUM_OXIDE");
+    G4LatticeManager* lm = G4LatticeManager::GetLatticeManager();
+    G4LatticeLogical* ref = lm->LoadLattice(sapphire, "Al2O3");
+    G4LatticeLogical* d = lm->LoadLattice(sapphire, "Al2O3_DFT_m030");
+    if (!ref || !d) { nfail++; G4cout << "FAIL cannot read Al2O3_DFT_m030" << G4endl; return; }
+    const G4String t = "Al2O3_DFT_m030: ";
+    const G4double me = electron_mass_c2/c_squared;
+    check(t+"polaron mass 0.300", d->GetElectronPolaronMass()/me, 0.300, 1e-9);
+    check(t+"band mass = Al2O3", d->GetElectronMass(), ref->GetElectronMass(), 1e-12);
+    check(t+"Xi_LA = Al2O3", d->GetElectronAcousticDeform(), ref->GetElectronAcousticDeform(), 1e-12);
+    check(t+"Xi_TA = Al2O3", d->GetElectronPolaronTADeform(), ref->GetElectronPolaronTADeform(), 1e-12);
+    check(t+"capture radius = Al2O3", d->GetCaptureRadius(), ref->GetCaptureRadius(), 1e-12);
+    check(t+"E_ST = Al2O3", d->GetHoleSelfTrapEnergy(), ref->GetHoleSelfTrapEnergy(), 1e-12);
+    check(t+"l0_e = Al2O3", d->GetElectronScatter(), ref->GetElectronScatter(), 1e-12);
+    check(t+"l0_ep pinned to Al2O3 (2e-4)", d->GetElectronPolaronScatter(), ref->GetElectronPolaronScatter(), 2e-4);
+    check(t+"l0_epTA pinned to Al2O3 (2e-4)", d->GetElectronPolaronTAScatter(), ref->GetElectronPolaronTAScatter(), 2e-4);
+    check(t+"vsound = Al2O3", d->GetSoundSpeed(), ref->GetSoundSpeed(), 1e-12);
+    check(t+"vtrans = Al2O3", d->GetTransverseSoundSpeed(), ref->GetTransverseSoundSpeed(), 1e-12);
+    check(t+"number of LO modes = Al2O3", d->NumberOfLOModes(), ref->NumberOfLOModes(), 0.);
+    for (G4int i=0; i<std::min(d->NumberOfLOModes(), ref->NumberOfLOModes()); i++) {
+      check(t+"LO energy = Al2O3", d->GetLOEnergy(i), ref->GetLOEnergy(i), 1e-12);
+      check(t+"LO alpha = Al2O3", d->GetLOAlpha(i), ref->GetLOAlpha(i), 1e-12);
+    }
+    check(t+"LA threshold (ueV)", Ethr(d->GetSoundSpeed(), d->GetElectronPolaronMass())/ueV, 106.98, 2e-3);
+    if (verbose>1)
+      G4cout << "     Al2O3_DFT_m030: m* " << d->GetElectronPolaronMass()/me
+	     << ", l0_ep " << d->GetElectronPolaronScatter()/um << " um (Al2O3 "
+	     << ref->GetElectronPolaronScatter()/um << "), l0_epTA "
+	     << d->GetElectronPolaronTAScatter()/um << " um (Al2O3 "
+	     << ref->GetElectronPolaronTAScatter()/um << "), E_LA "
+	     << Ethr(d->GetSoundSpeed(), d->GetElectronPolaronMass())/ueV << " ueV" << G4endl;
+  }
 }
 
 int main(int argc, char* argv[]) {
@@ -106,6 +146,7 @@ int main(int argc, char* argv[]) {
   //          dir           m      m*     Xi   XiTA  a_eff   a*(nm)  l0_e   l0_ep  E_LA   E_TA  a*tol feyntol
   testSet({"Al2O3",       0.393, 0.515, 9.4,  1.3,  1.520,  1.055,  7.411, 3.293, 183.65, 53.41, 1e-3, 2e-3});
   testSet({"Al2O3_Heinz", 0.25,  0.300, 19.0, 0.0,  1.212,  1.800,  7.047, 4.078, 106.98, 0.0,  6e-3, 0.});
+  testDiagnostic();
   G4cout << "testSapphireParameters: " << nfail << " failures" << G4endl;
   return nfail;
 }
