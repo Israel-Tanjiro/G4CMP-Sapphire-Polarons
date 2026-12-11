@@ -7,7 +7,7 @@
 //          -o FILE	Per-electron cascade summary (CSV), for comparison with
 //			docs/validation/lo_cascade_compare.py
 //
-// Geometry: 10 mm sapphire cube (Al2O3 lattice, 20 mK) in vacuum.  Luke
+// Geometry: 10 mm sapphire cube (Al2O3_Heinz lattice = Heinz parameter set, fixed reference, 20 mK) in vacuum.  Luke
 // scattering and the time stepper are inactivated, so LO emission is the
 // only energy loss of the bare electron.
 //
@@ -94,7 +94,7 @@ public:
 
     G4LatticeManager* lm = G4LatticeManager::GetLatticeManager();
     G4LatticePhysical* phys =
-      new G4LatticePhysical(lm->LoadLattice(sapphire, "Al2O3"));
+      new G4LatticePhysical(lm->LoadLattice(sapphire, "Al2O3_Heinz"));
     phys->SetTemperature(20.e-3*kelvin);
     lm->RegisterLattice(xtalP, phys);
 

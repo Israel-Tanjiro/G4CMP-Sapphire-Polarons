@@ -6,7 +6,7 @@
 // Options: -v N	Set verbosity to N: 1 = print failures, 2 = print all
 //          -n N	Events per scenario (default 400)
 //
-// Geometry: two 10 mm sapphire cubes (Al2O3 lattice, 20 mK) in vacuum,
+// Geometry: two 10 mm sapphire cubes (Al2O3_Heinz lattice = Heinz parameter set, fixed reference, 20 mK) in vacuum,
 // charges and phonons absorbed at the surface.  Crystal A has no field,
 // crystal B a uniform field of 1 V/m along +z.  e-polarons are shot
 // directly (mass 0.300 m_e from the lattice, l0_ep from acDeform_e).
@@ -125,7 +125,7 @@ public:
       new G4PVPlacement(0, xB, xtalBL, "XtalB", worldL, false, 0);
 
     G4LatticeManager* lm = G4LatticeManager::GetLatticeManager();
-    G4LatticeLogical* lat = lm->LoadLattice(sapphire, "Al2O3");
+    G4LatticeLogical* lat = lm->LoadLattice(sapphire, "Al2O3_Heinz");
     for (G4VPhysicalVolume* pv: {xtalAP, xtalBP}) {
       G4LatticePhysical* phys = new G4LatticePhysical(lat);
       phys->SetTemperature(20.e-3*kelvin);

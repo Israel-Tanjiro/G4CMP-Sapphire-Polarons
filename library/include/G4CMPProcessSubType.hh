@@ -12,6 +12,7 @@
 // 20261202 I. Hernandez -- Add fBareToPolaron, fHolePolaronRest,
 //			  fLOPhononEmission, fPolaronRecombination
 // 20261204 I. Hernandez -- Add fPolaronImpurityScattering
+// 20261210 I. Hernandez -- Add fPolaronTALuke
 
 #ifndef G4CMPProcessSubType_hh
 #define G4CMPProcessSubType_hh 1
@@ -47,7 +48,8 @@ enum G4CMPProcessSubType {
   fHolePolaronRest = 323,
   fLOPhononEmission = 324,
   fPolaronRecombination = 325,
-  fPolaronImpurityScattering = 326
+  fPolaronImpurityScattering = 326,
+  fPolaronTALuke = 327
 };
 
 #endif	/* G4CMPProcessSubType_hh */

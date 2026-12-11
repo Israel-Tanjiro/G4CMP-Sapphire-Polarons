@@ -41,8 +41,8 @@ struct SapphireTrackRec {
   G4double charge = 0., weight = 1.;
   G4ThreeVector r0, r1;
   G4double t0 = 0., t1 = 0., E0 = 0., E1 = 0., path = 0., edep = 0.;
-  G4int nsteps = 0, nLuke = 0, nLO = 0;
-  G4double eLuke = 0., eLO = 0., ePhOther = 0.;
+  G4int nsteps = 0, nLuke = 0, nLO = 0, nTA = 0;
+  G4double eLuke = 0., eLO = 0., ePhOther = 0., eTA = 0.;
   G4String lastProc = "none";
   G4bool timeLimited = false;
   G4double tLocal = 0.;		// Track local time at the end

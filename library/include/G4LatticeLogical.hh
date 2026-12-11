@@ -53,6 +53,8 @@
 // 20261202  I. Hernandez -- Add hole self-trapping energy (holeSelfTrap).
 // 20261202  I. Hernandez -- Add electron polaron mass (polaronMass_e).
 // 20261202  I. Hernandez -- Add e-polaron scattering length l0_ep.
+// 20261210  I. Hernandez -- Add e-polaron TA deformation potential
+//		(acDeformTA_e) and TA scattering length l0_epTA.
 // 20261202  I. Hernandez -- Add epsilon_perp/epsilon_par (uniaxial, c = lattice z) and
 //		captureRadius for the trapped-charge Coulomb field.
 
@@ -353,6 +355,14 @@ public:
   void SetElectronPolaronScatter(G4double l0) { fL0_ep = l0; }
   G4double GetElectronPolaronScatter() const { return fL0_ep; }
 
+  // Effective isotropic TA deformation potential for e-polarons and its
+  // scattering length pi hbar^4 rho / (2 m*^3 Xi_TA^2), computed with the
+  // polaron mass unless set (l0_epTA); 0 if no Xi_TA (no TA Luke emission)
+  void SetElectronPolaronTADeform(G4double v) { fAcDeformTA_e = v; }
+  G4double GetElectronPolaronTADeform() const { return fAcDeformTA_e; }
+  void SetElectronPolaronTAScatter(G4double l0) { fL0_epTA = l0; }
+  G4double GetElectronPolaronTAScatter() const { return fL0_epTA; }
+
   // Hole self-trapping (small polaron) energy released at trapping
   void SetHoleSelfTrapEnergy(G4double e) { fHoleSelfTrap = e; }
   G4double GetHoleSelfTrapEnergy() const { return fHoleSelfTrap; }
@@ -487,6 +497,8 @@ private:
   G4double fHoleSelfTrap;		// Hole self-trapping energy
   G4double fElectronPolaronMass;	// Electron polaron mass (0 = unset)
   G4double fL0_ep;			// Electron polaron scattering length
+  G4double fAcDeformTA_e;	// e-polaron TA deformation potential (0 = unset)
+  G4double fL0_epTA;		// e-polaron TA scattering length
 };
 
 // Write lattice structure to output stream

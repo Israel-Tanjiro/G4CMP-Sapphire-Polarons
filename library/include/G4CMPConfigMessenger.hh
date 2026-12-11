@@ -54,6 +54,7 @@
 // 20261202  I. Hernandez -- Add /g4cmp/holeSelfTrapping.
 // 20261202  I. Hernandez -- Add coulombCutoff, polaronMaxTime commands.
 // 20261204  I. Hernandez -- Add polaronBoundCascade command.
+// 20261210  I. Hernandez -- Add polaronTALuke command.
 
 #include "G4UImessenger.hh"
 
@@ -97,6 +98,7 @@ private:
   G4UIcmdWithADoubleAndUnit* coulombCutCmd;
   G4UIcmdWithADoubleAndUnit* polMaxTimeCmd;
   G4UIcmdWithABool*   boundCascadeCmd;
+  G4UIcmdWithABool*   taLukeCmd;
   G4UIcmdWithADoubleAndUnit* trapHMFPCmd;
   G4UIcmdWithADoubleAndUnit* eDTrapIonMFPCmd;
   G4UIcmdWithADoubleAndUnit* eATrapIonMFPCmd;

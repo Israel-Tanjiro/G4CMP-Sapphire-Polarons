@@ -113,7 +113,7 @@ namespace {
 const G4LatticeLogical* sapphireLattice() {
   G4Material* sapphire =
     G4NistManager::Instance()->FindOrBuildMaterial("G4_ALUMINUM_OXIDE");
-  return G4LatticeManager::GetLatticeManager()->LoadLattice(sapphire, "Al2O3");
+  return G4LatticeManager::GetLatticeManager()->LoadLattice(sapphire, "Al2O3_Heinz");
 }
 
 void fieldTests() {
@@ -291,7 +291,7 @@ public:
 
     G4LatticeManager* lm = G4LatticeManager::GetLatticeManager();
     G4LatticePhysical* phys =
-      new G4LatticePhysical(lm->LoadLattice(sapphire, "Al2O3"));
+      new G4LatticePhysical(lm->LoadLattice(sapphire, "Al2O3_Heinz"));
     phys->SetTemperature(20.e-3*kelvin);
     lm->RegisterLattice(xtalPV, phys);
 

@@ -33,6 +33,7 @@ public:
   G4double thickness = 0.5*CLHEP::mm;	// Slab thickness (z), electrodes on +-z
   G4double width = 10.*CLHEP::mm;	// Lateral size (x, y)
   G4String cAxis = "normal";		// c along z ("normal") or x ("inplane")
+  G4String lattice = "Al2O3";		// Lattice directory: Al2O3 (DFT) or Al2O3_Heinz
   G4double temperature = 0.020*CLHEP::kelvin;
   G4bool wallAbsorb = true;		// Side walls absorb charges
 
@@ -65,7 +66,7 @@ private:
   G4UIdirectory* dir;
   G4UIcmdWithADoubleAndUnit *thickCmd, *widthCmd, *tempCmd, *hitECmd, *maxTCmd,
     *hitSCmd, *impCmd, *trapCmd;
-  G4UIcmdWithAString *cAxisCmd, *gunModeCmd, *prefixCmd, *tagCmd;
+  G4UIcmdWithAString *cAxisCmd, *gunModeCmd, *prefixCmd, *tagCmd, *latCmd;
   G4UIcmdWithABool *wallCmd, *isoCmd, *phononCmd, *stepsCmd;
   G4UIcmdWith3Vector* fieldCmd;
   G4UIcmdWithAnInteger* strideCmd;

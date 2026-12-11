@@ -4,7 +4,7 @@
 //
 // Options: -v N	Set verbosity to N: 1 = print failures, 2 = print all
 //
-// Geometry: 10 mm sapphire cube (Al2O3 lattice, 20 mK) in vacuum; charges
+// Geometry: 10 mm sapphire cube (Al2O3_Heinz lattice = Heinz parameter set, fixed reference, 20 mK) in vacuum; charges
 // and phonons absorbed at the surface.  Physics: G4CMPPhysicsList.
 //
 // Scenarios (return value = number of failures):
@@ -89,7 +89,7 @@ namespace {
   std::vector<Rec> steps;
 }
 
-// Geometry: sapphire cube with Al2O3 lattice
+// Geometry: sapphire cube with Al2O3_Heinz lattice (Heinz parameter set)
 
 class Detector : public G4VUserDetectorConstruction {
 public:
@@ -109,7 +109,7 @@ public:
       new G4PVPlacement(0, G4ThreeVector(), xtalL, "Xtal", worldL, false, 0);
 
     G4LatticeManager* lm = G4LatticeManager::GetLatticeManager();
-    G4LatticeLogical* lat = lm->LoadLattice(sapphire, "Al2O3");
+    G4LatticeLogical* lat = lm->LoadLattice(sapphire, "Al2O3_Heinz");
     G4LatticePhysical* phys = new G4LatticePhysical(lat);
     phys->SetTemperature(20.e-3*kelvin);
     lm->RegisterLattice(xtalP, phys);

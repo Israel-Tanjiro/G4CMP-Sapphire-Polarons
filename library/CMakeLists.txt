@@ -163,6 +163,7 @@ set(library_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPPolaronRecombination.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPPolaronImpurityScattering.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPPolaronTrapping.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPPolaronTALuke.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPLOPhononEmission.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPDriftTrapIonization.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPDriftRecombinationProcess.cc
@@ -283,6 +284,7 @@ set(library_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPPolaronRecombination.hh
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPPolaronImpurityScattering.hh
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPPolaronTrapping.hh
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPPolaronTALuke.hh
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPLOPhononEmission.hh
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPDriftTrapIonization.hh
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPDriftRecombinationProcess.hh
