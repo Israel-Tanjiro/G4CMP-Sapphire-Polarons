@@ -96,12 +96,15 @@ and then one column line with units.
   In the pure crystal (not set) about 1.7 % of electron polarons stay bound
   to the hole cloud for good (fate `cloud_bound`). This is an artefact of
   the idealization: without scattering the angular momentum about the cloud
-  is conserved, so the orbit never comes close enough to emit, and only LA
-  Luke emission (threshold 107 µeV) is modelled. Any λ_imp ≤ 1 mm removes
-  this population within 10 µs.
+  is conserved, so the orbit never comes close enough to emit. LA Luke
+  emission (threshold 184 µeV DFT, 107 µeV Heinz) cannot act on it, nor can
+  TA emission (53 µeV, `/g4cmp/polaronTALuke`): those polarons sit at
+  ~10 µeV. Any λ_imp ≤ 1 mm reduces
+  this population to 0.3–0.4 % within 10 µs (Heinz set; at λ_imp = 10 µm
+  it is 1.1 % at 10 µs, where 100 µs is the recommended limit).
 - λ_imp is the dominant unknown transport parameter: from ∞ to 10 µm the
   recombined fraction goes from 0.376 to 0.532 and the electron displacement
-  from 606 to 195 µm (source A, 1 keV, 0 V/cm). It is to be constrained by
+  from 606 to 195 µm (source A, 1 keV, 0 V/cm, Heinz set). It is to be constrained by
   the comparison with measured charge jumps; lower bound λ_imp ≳ 0.1 µm
   (low-temperature mobility).
 - **Time limits** (`/g4cmp/polaronMaxTime`, `/sapphire/maxTime` slightly
@@ -110,7 +113,7 @@ and then one column line with units.
   L²/D, with L the distance to the nearest electrode and D = v λ_imp/3;
   the cloud-bound fall-in adds a floor of about 10 µs.
 
-## Known limits (2026-12-03)
+## Known limits (2026-12-03; current list in docs/USER_GUIDE.md)
 
 - **Collected charge, not induced charge.** Collected charge is not the signal
   on an electrode, because self-trapped holes induce charge without moving.
