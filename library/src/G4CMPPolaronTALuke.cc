@@ -47,9 +47,9 @@ G4double G4CMPPolaronTALuke::SoundWaveNumber() const {
 
 G4double G4CMPPolaronTALuke::ThresholdEnergy() const {
   if (!theLattice) return 0.;
-  const G4double vT = theLattice->GetTransverseSoundSpeed();
-  const G4double gammaT = 1./std::sqrt(1.-vT*vT/c_squared);
-  return (gammaT-1.) * GetElectronPolaronMass() * c_squared;
+  const G4double x = theLattice->GetTransverseSoundSpeed();
+  const G4double b2 = x*x/c_squared, sq = std::sqrt(1.-b2);
+  return b2/(sq*(1.+sq)) * GetElectronPolaronMass() * c_squared;	// gamma - 1 without cancellation
 }
 
 G4double G4CMPPolaronTALuke::TARate(G4double kmag) const {

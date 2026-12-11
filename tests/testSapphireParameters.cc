@@ -41,8 +41,8 @@ namespace {
   }
 
   G4double Ethr(G4double v, G4double m) {
-    const G4double g = 1./std::sqrt(1.-v*v/c_squared);
-    return (g-1.)*m*c_squared;
+    const G4double b2 = v*v/c_squared, s = std::sqrt(1.-b2);
+    return b2/(s*(1.+s))*m*c_squared;		// gamma - 1 without cancellation
   }
 
   struct Expect {

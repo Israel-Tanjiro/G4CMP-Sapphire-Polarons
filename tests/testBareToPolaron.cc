@@ -20,6 +20,8 @@
 //     its kinetic energy is below 48 meV.
 //
 // 20261202  I. Hernandez
+// 20261210  I. Hernandez -- holeSelfTrap from the lattice (failed since E_ST
+//		changed to 0.38 eV on 2026-12-04; not rerun then)
 
 #include "globals.hh"
 #include "G4Box.hh"
@@ -57,6 +59,7 @@
 #include <vector>
 
 namespace {
+  const G4LatticeLogical* theLat = 0;	// For holeSelfTrap
   G4int verbose = 0;
   G4int nfail = 0;
   const G4double meV_ = 1.e-3*eV;
@@ -110,6 +113,7 @@ public:
 
     G4LatticeManager* lm = G4LatticeManager::GetLatticeManager();
     G4LatticeLogical* lat = lm->LoadLattice(sapphire, "Al2O3_Heinz");
+    theLat = lat;
     G4LatticePhysical* phys = new G4LatticePhysical(lat);
     phys->SetTemperature(20.e-3*kelvin);
     lm->RegisterLattice(xtalP, phys);
@@ -191,7 +195,7 @@ void runEvents(G4RunManager* rm, G4ParticleDefinition* pd, G4double E,
 
 void checkHoles(G4bool toPhonons, G4int nEvt) {
   const G4String tag = toPhonons ? "A: " : "B: ";
-  const G4double E0 = 9.*eV, Est = 0.77*eV;
+  const G4double E0 = 9.*eV, Est = theLat->GetHoleSelfTrapEnergy();  // lattice holeSelfTrap (was 0.77 eV hardcoded)
 
   G4int nBare=0, nBareGood=0, nHP=0, nHPmoved=0, nHPsteps=0, nPhonSec=0;
   G4double maxDiff = 0., maxNielDiff = 0.;
