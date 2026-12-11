@@ -15,6 +15,17 @@ Papers:	https://doi.org/10.1016/j.nima.2023.168473
 	https://arxiv.org/abs/2408.04732
 	https://arxiv.org/abs/1403.4984
 
+## This repository: G4CMP-Sapphire-Polarons
+
+This fork adds charge transport in sapphire (α-Al2O3) with electron and hole
+polarons: LO-phonon cascade, polaron formation, hole self-trapping and the
+hole mass tensor, LA and TA Luke emission of polarons, the Coulomb field of
+trapped charges, recombination, impurity scattering and trapping. Start with
+`docs/USER_GUIDE.md` (physics, commands, recipes, outputs); parameters and
+their sources are in `docs/PARAMETERS.md`, decisions in `docs/DECISIONS.md`,
+and the example application in `examples/sapphire/`. Germanium results are
+unchanged by these additions (checked bit for bit).
+
 ## Software Licenses
 
 This product includes software developed by Members of the Geant4 
