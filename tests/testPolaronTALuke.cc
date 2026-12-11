@@ -120,8 +120,8 @@ namespace {
 
   G4double thresholdTA() {
     const G4double vT = theLat->GetTransverseSoundSpeed();
-    const G4double g = 1./std::sqrt(1.-vT*vT/c_squared);
-    return (g-1.)*theLat->GetElectronPolaronMass()*c_squared;
+    const G4double b2 = vT*vT/c_squared, s = std::sqrt(1.-b2);
+    return b2/(s*(1.+s))*theLat->GetElectronPolaronMass()*c_squared;  // gamma - 1, no cancellation
   }
 
   G4double lambdaTA(G4double E) {	// v/Gamma for kinetic energy E
@@ -320,7 +320,7 @@ int main(int argc, char* argv[]) {
   const G4double ET = thresholdTA();
   const G4double vT = theLat->GetTransverseSoundSpeed();
   check("3: E_T vs 1/2 m* v_T^2 (relative)",
-	ET/(0.5*theLat->GetElectronPolaronMass()*vT*vT), 1., 1e-8);
+	ET/(0.5*theLat->GetElectronPolaronMass()*vT*vT), 1., 1e-8);  // exact: 1 + 3/4 (v/c)^2
   if (verbose>1) G4cout << "     E_T = " << ET/ueV_ << " ueV (v_T "
 			<< vT/(m/s) << " m/s, m* "
 			<< theLat->GetElectronPolaronMass()*c_squared/electron_mass_c2
