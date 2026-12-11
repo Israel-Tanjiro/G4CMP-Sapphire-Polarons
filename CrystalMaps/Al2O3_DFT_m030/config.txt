@@ -1,0 +1,98 @@
+# DIAGNOSTIC lattice, not a physical parameter set (2026-12-10).
+# Identical to CrystalMaps/Al2O3 (DFT baseline) except the electron polaron
+# mass, set to the Heinz value 0.300, with the LA and TA Luke scattering
+# lengths pinned to their DFT-baseline values.  Purpose: test whether the
+# lower recombination of the DFT set (0.321 vs 0.395, source A, 10 us) comes
+# from the polaron mass through the LA threshold 1/2 m* v_L^2 (184 -> 107 ueV),
+# not from the LA coupling.  Do not use for production.
+#
+# Israel Hernandez Illinois Institute of Technology
+# Quantum Science Center, Fermilab
+# Crystal parameters Stiffness Constants Values from DOI:https://doi.org/10.1103/PhysRevB.29.2190
+rhombohedral 4.778 Ang 120 deg  # (Lattice constant)
+stiffness 1 1 495.0 GPa # C11, C12, C44
+stiffness 1 2  161.0 GPa
+stiffness 1 3  111.1 GPa
+stiffness 1 4  -22.7 GPa
+stiffness 3 3  499.9 GPa
+stiffness 4 4  147.7 GPa
+stiffness 6 6  166.7 GPa
+# Phonon parameters
+dyn -27.02 -152.8 139.8 166.24 GPa #Simulating Phonon Propagation in New Materials(Working on the Paper)
+scat 0.025e-42 s3 #Sapphire # DOI:https://doi.org/10.1016/S0921-4526(02)00581-1
+decay 12.7e-55 s4 #Decay Rate Sapphire #Simulating Phonon Propagation in New Materials(Working on the Paper)
+decayTT 0.67
+LDOS 0.137
+STDOS 0.511
+FTDOS 0.351
+Debye 8.41 THz 
+vsound 11200.0 m/s	# Longitudinal sound speed DOI:https://doi.org/10.1103/PhysRevB.29.2190
+vtrans 6040.0 m/s	# Transverse sound speed DOI:https://doi.org/10.1103/PhysRevB.29.2190
+# Charge carrier parameters: DFT baseline (2026-12-10; docs/PARAMETERS.md).
+# Systematic alternative: Heinz et al. set in CrystalMaps/Al2O3_Heinz/ (do not
+# mix the two sets).
+# z is the c-axis: same frame as the stiffness constants (C33 axial, C14 != 0)
+bandgap 9.1 eV	# Direct at Gamma; 8.8 eV at 300 K, -1.1 meV/K, linear to 0 K
+		# (French, J. Am. Ceram. Soc. 73, 477 (1990))
+pairEnergy 27.0 eV	# Mean energy per e-h pair
+fanoFactor 0.382
+# Electron band at Gamma, isotropic.  No valley lines: G4CMP then assumes a
+# direct gap with one Gamma valley (warning Lattice012).  'valley'/'valleyDir'
+# would also add an anti-valley.
+# DFT (PBE, confirmed by HSE to <= 1 %): m_par = 0.41, m_perp = 0.385 m0.
+# Scalar for the code: density-of-states mass (m_par m_perp^2)^(1/3) = 0.393.
+emass 0.393 0.393 0.393	# Band mass, per m(electron)
+# LA deformation potential: DFT frozen phonon, rms over directions
+acDeform_e 9.4 eV
+acDeform_h 9.4 eV	# PLACEHOLDER = electron value; holes self-trap at creation,
+			# no process reads it (G4CMP requires l0_h for a charge lattice)
+# Hole band at Gamma, E = A kz^2 + B kperp^2 (D = 0, no trigonal warping):
+# light mass along c, heavy in the basal plane
+hmass_tensor 6.3 6.3 0.36	# m_perp m_perp m_par(c), per m(electron)
+# Static permittivity at 4.2 K: Krupka et al., IEEE Trans. MTT 47, 752
+# (1999), doi:10.1109/22.769347 (table values to check in the paper).
+# Scalar = sqrt(eps_perp*eps_par), the in-plane effective value
+epsilon 10.26
+epsilon_perp 9.2725	# Perpendicular to c (lattice x, y)
+epsilon_par 11.3486	# Parallel to c (lattice z)
+# e-polaron capture radius at a trapped charge: a* = eps a0 m0/m*
+# = 10.26 x 0.05292 nm / 0.515 = 1.055 nm
+captureRadius 1.055 nm
+# e-polaron elastic impurity scattering (G4CMPPolaronImpurityScattering) and
+# trapping (G4CMPPolaronTrapping): not lattice parameters, no value set here
+# (both off by default).  Set the mean free paths per run with
+# /sapphire/polaronImpurityMFP and /sapphire/polaronTrappingMFP (examples/
+# sapphire) or $G4CMP_POLARON_IMPURITY_MFP, $G4CMP_POLARON_TRAPPING_MFP (um).
+# lambda_imp is unconstrained except lambda_imp >~ 0.1 um (low-T mobility,
+# estimate); see docs/DECISIONS.md and docs/PARAMETERS.md.
+# Electron (large) polaron mass, Feynman: m*/m = 1 + a/6 + 0.024 a^2 with
+# alpha_eff = 1.520 and m = 0.393: m* = 0.515 m0.
+polaronMass_e 0.300	# DIAGNOSTIC: Heinz value; DFT baseline 0.515
+l0_ep 3.2934 um		# DIAGNOSTIC: pinned to the DFT baseline value (computed from m* = 0.515, Xi 9.4 eV)
+l0_epTA 172.19 um	# DIAGNOSTIC: pinned likewise (unused with /g4cmp/polaronTALuke false)
+# TA phonon coupling of e-polarons (G4CMPPolaronTALuke, off unless
+# /g4cmp/polaronTALuke true): effective isotropic TA deformation potential
+# from the DFT anisotropic potential; kinematics and propagation use vtrans
+# (6040 m/s; DFT gives 6160 m/s along c).  Threshold 1/2 m* vT^2 = 53.4 ueV.
+acDeformTA_e 1.3 eV
+# Hole small-polaron self-trapping energy E_ST, released (as phonons) when
+# the hole self-traps at creation; also enters the recombination release
+# E_gap - E_ST + U + E_kin.  It changes only energy releases, not charge
+# positions.  0.38 eV: Dicks & Shluger, J. Phys.: Condens. Matter 29, 314005
+# (2017), doi:10.1088/1361-648X/aa7767 (DFT, hole on one O ion in alpha-Al2O3).
+# Low variant 0.13 eV (HSE06, Varley et al.; not checked).  Was 0.77 eV
+# (uncited) before 20261204.  See docs/PARAMETERS.md.
+holeSelfTrap 0.38 eV
+# Polar LO modes for Froehlich scattering: energy, alpha_s, polarization vs c.
+# Energies in eV: Geant4 10.7 has no 'meV' unit (109.0, 63.3 | 112.0, 78.1,
+# 59.7, 48.0 meV).
+# alpha_s = Heinz et al., PRL 90, 247401, Table I x sqrt(0.393) (DFT band
+# mass; = Heinz-set values x sqrt(0.393/0.25) = x 1.2540).  Energies as Heinz,
+# validated by DFPT.  Weighted by cos^2(theta_q) (par) or sin^2(theta_q)
+# (perp); alpha_eff = 1.520.
+loMode 0.1090 eV 1.2855 par
+loMode 0.0633 eV 0.1756 par
+loMode 0.1120 eV 1.4360 perp
+loMode 0.0781 eV 0.0075 perp
+loMode 0.0597 eV 0.0853 perp
+loMode 0.0480 eV 0.0213 perp

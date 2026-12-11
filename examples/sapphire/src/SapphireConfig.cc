@@ -68,7 +68,7 @@ SapphireConfig::SapphireConfig() {
   trapCmd  = dcmd(this, "/sapphire/polaronTrappingMFP", "e-polaron trapping length (G4CMPPolaronTrapping); <= 0: none (default)", "um", "Length");
 
   cAxisCmd = scmd(this, "/sapphire/cAxis", "c axis along z (normal to electrodes) or along x (in plane), before /run/initialize", "normal inplane");
-  latCmd   = scmd(this, "/sapphire/lattice", "Lattice parameter set: Al2O3 (DFT baseline) or Al2O3_Heinz (Heinz et al. systematic), before /run/initialize", "Al2O3 Al2O3_Heinz");
+  latCmd   = scmd(this, "/sapphire/lattice", "Lattice parameter set: Al2O3 (DFT baseline), Al2O3_Heinz (Heinz et al. systematic) or Al2O3_DFT_m030 (diagnostic: DFT with m* = 0.300), before /run/initialize", "Al2O3 Al2O3_Heinz Al2O3_DFT_m030");
   gunModeCmd = scmd(this, "/sapphire/gunMode", "particle: /gun/particle etc.; hit: e-h pairs + phonons from /sapphire/hitEnergy at /gun/position", "particle hit");
   prefixCmd = scmd(this, "/sapphire/output/prefix", "Output files <prefix>_steps.csv, _tracks.csv, _events.csv (opened at the next run)");
   tagCmd = scmd(this, "/sapphire/output/tag", "Label written in every row (e.g. the configuration)");
