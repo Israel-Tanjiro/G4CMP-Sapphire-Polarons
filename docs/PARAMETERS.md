@@ -120,7 +120,7 @@ large anisotropic hole polaron instead; the mobile-hole variant
 | Bound-pair time limit (`/g4cmp/polaronMaxTime`) | 1 ms (code), 1 µs in the scans | – | numerical | user |
 | Bound cascade (`/g4cmp/polaronBoundCascade`) | true | – | DECISIONS 2026-12-04 | model switch |
 | TA Luke emission (`/g4cmp/polaronTALuke`, `$G4CMP_POLARON_TA_LUKE`) | false | – | needs lattice acDeformTA_e (DFT set only) | model switch |
-| Lattice set (`/sapphire/lattice`) | Al2O3 (DFT) | – | Al2O3_Heinz = systematic | user |
+| Lattice set (`/sapphire/lattice`) | Al2O3 (DFT) | – | Al2O3_Heinz = systematic; Al2O3_DFT_m030 = diagnostic only | user |
 | Impurity mean free path λ_imp (`/sapphire/polaronImpurityMFP`, `$G4CMP_POLARON_IMPURITY_MFP`) | off (∞); finite recommended | µm | user parameter, unconstrained except λ_imp ≳ 0.1 µm (low-T mobility > 10⁴ cm²/Vs, Shan/Heinz; estimate). Dominant unknown transport parameter, to be constrained by the charge-jump comparison (see note below) | user |
 | Polaron trapping length (`/sapphire/polaronTrappingMFP`, `$G4CMP_POLARON_TRAPPING_MFP`) | off (∞) | µm | user parameter, unconstrained | user |
 | Bare e⁻/h⁺ trapping, trap ionization (`/g4cmp/eTrappingMFP`, ...) | off (∞) | mm | upstream; not applied to polarons | user |
@@ -128,15 +128,45 @@ large anisotropic hole polaron instead; the mobile-hole variant
 
 ### Note: λ_imp and the pure crystal
 
-The λ_imp scan (2026-12-04, source A, 1 keV, 0 V/cm, converged time
+The λ_imp scan (2026-12-04, Heinz set, source A, 1 keV, 0 V/cm, converged time
 limits) gives a recombined fraction of 0.376 (∞), 0.398 (1 mm), 0.402
 (100 µm), 0.532 (10 µm) and an electron displacement of 606 to 195 µm. In
 the pure crystal (λ_imp = ∞) about 1.7 % of electron polarons stay bound to
 the hole cloud for good (`cloud_bound`): an artefact of the idealization
-(angular momentum conserved, LA-only Luke emission; TA emission is Open).
+(angular momentum conserved, LA-only Luke emission). TA emission (DFT set,
+2026-12-10) reduces it to 1.3 % but cannot remove it: those polarons sit at
+~10 µeV, below both Luke thresholds (see below).
 Realistic runs should use a finite λ_imp. Time limits: 10 µs for
 λ_imp ≥ 100 µm and the pure crystal, 100 µs for λ_imp ≲ 10 µm
 (t_max ≥ a few × L²/D, D = v λ_imp/3); see `examples/sapphire/macros/production.mac`.
+
+### Recombination: parameter sensitivity (2026-12-10)
+
+Source A (1 keV, centre), pure crystal (λ_imp = ∞), 10 µs, 40 events, seed
+101, all pairs; fractions of electron polarons (data in docs/LOG.md
+2026-12-10).
+
+| Lattice / switch | Total recombination | `cloud_bound` | Electrode E_kin (median) | e⁻ displacement |
+|---|---|---|---|---|
+| Al2O3_Heinz | 0.395 ± 0.013 | 0.020 | 71–73 µeV | 601 µm |
+| Al2O3 (DFT) | 0.321 ± 0.012 | 0.023 | 127–132 µeV | 663 µm |
+| Al2O3 (DFT), TA Luke on | 0.296 ± 0.012 | 0.013 | 98–109 µeV | 651 µm |
+| Al2O3_DFT_m030 (diagnostic) | 0.415 ± 0.013 | 0.016 | 70–76 µeV | 586 µm |
+
+- The Heinz → DFT drop (z = −4.2) comes entirely from the electron polaron
+  mass: DFT with only m* set to 0.300 (l0_ep, l0_epTA pinned) returns to the
+  Heinz value (z = +1.1). The mass sets the LA Luke threshold ½ m* v_L²
+  (107 → 184 µeV); polarons leave the Luke cooling hotter (electrode E_kin
+  ≈ 0.7 × threshold in both sets) and are less often bound by the hole
+  cloud. Band mass, α_eff, Ξ_LA and a* together have no significant effect.
+- **m* is the leading parameter systematic for recombination.** It is not a
+  direct DFT output but the Feynman mass from α_eff and the band mass.
+  Locally ΔR ≈ −0.044 per +0.1 in m*/m (two points; linearity not tested).
+- TA Luke (Ξ_TA = 1.3 eV): recombination unchanged within errors (z −1.5);
+  `cloud_bound` 2.3 → 1.3 % (z −2.0). It cools escaping polarons by ~25 µeV
+  but acts late (l0_epTA = 172 µm). Stays off by default.
+- `Al2O3_DFT_m030` is a diagnostic lattice (DFT set, m* = 0.300, scattering
+  lengths pinned), kept only to reproduce this test; not for production.
 
 ## Derived in the code (not set directly)
 
